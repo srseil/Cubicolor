@@ -130,8 +130,9 @@ published; builds are separate, and only go live where they are set live.
       be linked later.
     - **Graphical assets:** rendered by the game (`--art <dir>`). In the draft since 23 November 2026, as standard
       assets: header, small, main and vertical capsules, page background, and the library capsule, header, hero and
-      logo. Still to do: the library logo's position over the hero (Steamworks opens a pop-up for it), the five new
-      screenshots, and whether the six 2016 screenshots stay.
+      logo, and the five new screenshots (marked suitable for all ages) after the six from 2016. Still to do: the
+      library logo's position over the hero (Steamworks opens a pop-up for it), and whether the 2016 screenshots
+      stay.
     - **Trailer:** optional, a new one from the new version.
     - **Achievements:** names and descriptions in the ten languages (`docs/achievement-texts.md`), saved in
       Steamworks on 23 November 2026 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
