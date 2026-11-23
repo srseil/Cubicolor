@@ -90,9 +90,6 @@ internal sealed class Art(GameContext context, Text text, string solutions, Acti
             (_scene.View, _scene.Projection) = CameraFit.FitInto(min, max, area, new Vector2(width, height), CameraFit.Forward);
         }
         board.Draw(_scene);
-        if (faded)
-            // A page background sits behind the store's text: the board only faintly there.
-            for (int i = 0; i < _scene.Items.Count; i++) _scene.Items[i] = _scene.Items[i] with { Color = _scene.Items[i].Color with { W = 0.25f } };
 
         if (title)
         {
@@ -110,7 +107,21 @@ internal sealed class Art(GameContext context, Text text, string solutions, Acti
             text.Draw(_overlay, LevelName(level).Difficulty, new Vector2(40 * scale, 24 * scale), FontStyle.Regular, 42 * scale, Palette.Text);
             text.Draw(_overlay, $"Level {LevelName(level).Number}", new Vector2(42 * scale, 76 * scale), FontStyle.Regular, 30 * scale, Palette.Text);
         }
-        Save(directory, name, width, height, opaque: true);
+        byte[] pixels = Render(width, height);
+        if (faded) Fade(pixels, 0.25f);
+        Write(directory, name, pixels, width, height, opaque: true);
+    }
+
+    // A page background sits behind the store's text: the board only faintly there. The finished picture is
+    // faded toward the background, in linear light like the renderer's blending; fading each shape instead
+    // would let the shapes behind show through.
+    private static void Fade(byte[] pixels, float strength)
+    {
+        // The corner is always background.
+        var background = new[] { Linear[pixels[0]], Linear[pixels[1]], Linear[pixels[2]] };
+        for (int i = 0; i < pixels.Length; i += 4)
+            for (int c = 0; c < 3; c++)
+                pixels[i + c] = Encode(Linear[pixels[i + c]] * strength + background[c] * (1 - strength));
     }
 
     // The 2016 logo: the title over the row of tiles with the tipped cube, as large as fits `area` and centred in
