@@ -115,9 +115,11 @@ published; builds are separate, and only go live where they are set live.
       Spanish is not ticked: Steamworks asks for both Spanish variants only when each has its own translation, and
       ours is Spain's. Its description field still holds the Spanish text, and the depot's base languages still
       give Latin American players the Spanish table in the game (step 7).
-    - **System requirements:** from the 2016 version (Windows Vista, Mac OS X 10.7.3, Ubuntu 10.04, 32-bit
-      processors, OpenGL ES 3.0). Now: macOS 12, Apple silicon or Intel; Windows 10, x64, Direct3D 11; Linux x64 with
-      Vulkan; memory and disk space measured from the builds.
+    - **System requirements:** minimums in the draft since 23 November 2026, English only (Steam shows English
+      where a language has none): Windows 10 (64-bit), x64, Direct3D 11; macOS 12, Apple Silicon or Intel; Ubuntu
+      22.04 or similar (64-bit), x64, Vulkan. 512 MB memory and 100 MB disk on each, from the macOS build: 41 MB
+      universal app, and a peak footprint of 158 MB over the whole playthrough at 1920×1080. Check the Linux
+      distribution and Vulkan wording once that port runs.
     - **Features:** single-player and achievements are set. Steam Cloud only once it works (step 6).
     - **Controller support:** the questionnaire was never started. Answer it once the controller support is tested
       on each system.
