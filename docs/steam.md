@@ -132,7 +132,9 @@ published; builds are separate, and only go live where they are set live.
       small, main and vertical capsules, page background, at least five screenshots of the new version. Library:
       capsule, header, hero and logo. Sizes as Steamworks states them when uploading.
     - **Trailer:** optional, a new one from the new version.
-    - **Achievements:** their names and descriptions in the ten languages, under Achievement Localization.
+    - **Achievements:** names and descriptions in the ten languages (`docs/achievement-texts.md`), saved in
+      Steamworks on 23 November 2026 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
+      columns). Live once the Steamworks settings are published.
     - **Steam Deck:** after the Linux port, a compatibility review can be requested.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
