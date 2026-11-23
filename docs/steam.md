@@ -136,8 +136,9 @@ published; builds are separate, and only go live where they are set live.
       2026 as "Cubicolor Trailer 2.0" and converted the same day. The live store page still shows only the 2016
       trailer and screenshots, so a new trailer, though marked visible, waits for Publish like the rest of the
       draft. It is in the category General/Film and shows before the screenshots; the 2016 trailer is deleted from
-      the draft (still on the live page until Publish). Its music is Kevin MacLeod's, CC BY 3.0, so it needs
-      the same credit as the game's.
+      the draft (still on the live page until Publish). Its music is Kevin MacLeod's, CC BY 3.0: the credit is in the
+      store page's legal notes (English only, in the draft since 23 November 2026). Typographic quotes there, as
+      that field stores straight ones as `&quot;`.
     - **Achievements:** names and descriptions in the ten languages (`docs/achievement-texts.md`), saved in
       Steamworks on 23 November 2026 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
       columns). Live once the Steamworks settings are published.
