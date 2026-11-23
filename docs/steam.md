@@ -107,4 +107,5 @@ published; builds are separate, and only go live where they are set live.
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
     version on its branch must still start.
 12. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
-    and an Update Visibility Round.
+    and an Update Visibility Round. The account that sets it live has had both since 23 November 2026, so the wait
+    after a change to its security is over.
