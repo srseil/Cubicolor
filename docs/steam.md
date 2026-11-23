@@ -133,9 +133,10 @@ published; builds are separate, and only go live where they are set live.
       logo, and the five new screenshots (marked suitable for all ages) in place of the six from 2016. Still to do:
       the library logo's position over the hero (Steamworks opens a pop-up for it).
     - **Trailer:** `tools/trailer/make.sh` (48 s, 1080p60; the same file on every run). Uploaded on 23 November
-      2026 as "Cubicolor Trailer 2.0", converting at the time. Still to do once converted: its category, whether it
-      shows before the screenshots, whether the 2016 trailer (its source file missing) goes, and a check that the
-      new one is not on the live page before the release. Its music is Kevin MacLeod's, CC BY 3.0, so it needs
+      2026 as "Cubicolor Trailer 2.0" and converted the same day. The live store page still shows only the 2016
+      trailer and screenshots, so a new trailer, though marked visible, waits for Publish like the rest of the
+      draft. Still to do: its category, whether it shows before the screenshots, and whether the 2016 trailer (its
+      source file missing) goes. Its music is Kevin MacLeod's, CC BY 3.0, so it needs
       the same credit as the game's.
     - **Achievements:** names and descriptions in the ten languages (`docs/achievement-texts.md`), saved in
       Steamworks on 23 November 2026 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
