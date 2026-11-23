@@ -106,7 +106,25 @@ published; builds are separate, and only go live where they are set live.
    depots are limited to 32-bit systems and the 64-bit ones to 64-bit systems, and so are the two Windows launch
    options, so a 64-bit system never installs or offers the old version beside the new one. The one Linux launch
    option, `Cubicolor`, serves both architectures, so the new Linux executable keeps that name.
-10. Controller support, system requirements, store art, trailer, developer name and website on the store page.
+10. The store page (Edit Store Page). Saved changes stay a draft until Publish, which sends the whole draft at once,
+    so while it holds the new page nothing else on the store page is published. As read on 23 November 2026:
+    - **Description:** English only, from 2016, and it says 50 levels; the game has 48. A new long and short
+      description, then translated into the ten languages.
+    - **Supported languages:** only English is ticked. Tick the ten (interface only, no audio or subtitles).
+    - **System requirements:** from the 2016 version (Windows Vista, Mac OS X 10.7.3, Ubuntu 10.04, 32-bit
+      processors, OpenGL ES 3.0). Now: macOS 12, Apple silicon or Intel; Windows 10, x64, Direct3D 11; Linux x64 with
+      Vulkan; memory and disk space measured from the builds.
+    - **Features:** single-player and achievements are set. Steam Cloud only once it works (step 6).
+    - **Controller support:** the questionnaire was never started. Answer it once the controller support is tested
+      on each system.
+    - **Accessibility:** the questionnaire, optional.
+    - **Website and support:** a link to moltenplay.com from 2016; check it still leads somewhere.
+    - **Graphical assets:** Steamworks reports the store art in the newer, larger sizes is missing. Store: header,
+      small, main and vertical capsules, page background, at least five screenshots of the new version. Library:
+      capsule, header, hero and logo. Sizes as Steamworks states them when uploading.
+    - **Trailer:** optional, a new one from the new version.
+    - **Achievements:** their names and descriptions in the ten languages, under Achievement Localization.
+    - **Steam Deck:** after the Linux port, a compatibility review can be requested.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
     version on its branch must still start.
