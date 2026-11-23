@@ -17,6 +17,6 @@ both Spanish fields, as on the store page.
 | Brazilian Portuguese | **Novato Normal**<br>Conclua todas as fases do modo Normal. | **Desafiante Esperto**<br>Conclua todas as fases do modo Esperto. | **Gênio dos Quebra-Cabeças**<br>Conclua todas as fases do modo Gênio. |
 | Polish | **Normalny nowicjusz**<br>Ukończ wszystkie poziomy w trybie „Normalny”. | **Bystry pretendent**<br>Ukończ wszystkie poziomy w trybie „Bystry”. | **Geniusz łamigłówek**<br>Ukończ wszystkie poziomy w trybie „Geniusz”. |
 | Russian | **Обычный новичок**<br>Пройдите все уровни в режиме «Обычный». | **Умный претендент**<br>Пройдите все уровни в режиме «Умный». | **Гений головоломок**<br>Пройдите все уровни в режиме «Гений». |
-| Japanese | **ノーマル初心者**<br>ノーマルの全ステージをクリアする。 | **スマートな挑戦者**<br>スマートの全ステージをクリアする。 | **ジーニアス・パズラー**<br>ジーニアスの全ステージをクリアする。 |
+| Japanese | **ノーマル初心者**<br>難易度「ノーマル」の全ステージをクリアする。 | **秀才の挑戦者**<br>難易度「秀才」の全ステージをクリアする。 | **天才パズラー**<br>難易度「天才」の全ステージをクリアする。 |
 | Korean | **노멀 초보자**<br>노멀 난이도의 레벨을 모두 클리어하세요. | **스마트 도전자**<br>스마트 난이도의 레벨을 모두 클리어하세요. | **지니어스 퍼즐러**<br>지니어스 난이도의 레벨을 모두 클리어하세요. |
 | Simplified Chinese | **普通新手**<br>完成普通难度的所有关卡。 | **聪明挑战者**<br>完成聪明难度的所有关卡。 | **解谜天才**<br>完成天才难度的所有关卡。 |
