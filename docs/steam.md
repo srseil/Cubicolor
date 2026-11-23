@@ -111,7 +111,10 @@ published; builds are separate, and only go live where they are set live.
     - **Description:** English only, from 2016, and it says 50 levels; the game has 48. The corrected text and its
       translations are in `docs/store-texts.md`, and saved in the store page draft on 23 November 2026 (Spanish in
       both Spanish fields), not published.
-    - **Supported languages:** only English is ticked. Tick the ten (interface only, no audio or subtitles).
+    - **Supported languages:** the ten ticked (interface only) in the draft on 23 November 2026. Latin American
+      Spanish is not ticked: Steamworks asks for both Spanish variants only when each has its own translation, and
+      ours is Spain's. Its description field still holds the Spanish text, and the depot's base languages still
+      give Latin American players the Spanish table in the game (step 7).
     - **System requirements:** from the 2016 version (Windows Vista, Mac OS X 10.7.3, Ubuntu 10.04, 32-bit
       processors, OpenGL ES 3.0). Now: macOS 12, Apple silicon or Intel; Windows 10, x64, Direct3D 11; Linux x64 with
       Vulkan; memory and disk space measured from the builds.
