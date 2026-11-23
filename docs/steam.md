@@ -108,8 +108,8 @@ published; builds are separate, and only go live where they are set live.
    option, `Cubicolor`, serves both architectures, so the new Linux executable keeps that name.
 10. The store page (Edit Store Page). Saved changes stay a draft until Publish, which sends the whole draft at once,
     so while it holds the new page nothing else on the store page is published. As read on 23 November 2026:
-    - **Description:** English only, from 2016, and it says 50 levels; the game has 48. A new long and short
-      description, then translated into the ten languages.
+    - **Description:** English only, from 2016, and it says 50 levels; the game has 48. The corrected text and its
+      translations are in `docs/store-texts.md`.
     - **Supported languages:** only English is ticked. Tick the ten (interface only, no audio or subtitles).
     - **System requirements:** from the 2016 version (Windows Vista, Mac OS X 10.7.3, Ubuntu 10.04, 32-bit
       processors, OpenGL ES 3.0). Now: macOS 12, Apple silicon or Intel; Windows 10, x64, Direct3D 11; Linux x64 with
