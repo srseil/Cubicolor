@@ -135,8 +135,8 @@ published; builds are separate, and only go live where they are set live.
     - **Trailer:** `tools/trailer/make.sh` (48 s, 1080p60; the same file on every run). Uploaded on 23 November
       2026 as "Cubicolor Trailer 2.0" and converted the same day. The live store page still shows only the 2016
       trailer and screenshots, so a new trailer, though marked visible, waits for Publish like the rest of the
-      draft. Still to do: its category, whether it shows before the screenshots, and whether the 2016 trailer (its
-      source file missing) goes. Its music is Kevin MacLeod's, CC BY 3.0, so it needs
+      draft. It is in the category General/Film and shows before the screenshots; the 2016 trailer is deleted from
+      the draft (still on the live page until Publish). Its music is Kevin MacLeod's, CC BY 3.0, so it needs
       the same credit as the game's.
     - **Achievements:** names and descriptions in the ten languages (`docs/achievement-texts.md`), saved in
       Steamworks on 23 November 2026 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
