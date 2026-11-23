@@ -1,9 +1,9 @@
 # Store texts
 
 The long ("About This Game") and short descriptions for the Steam store page, in the ten languages the game has.
-The English is the 2016 text, with the number of levels corrected to 48. The translations are machine-drafted, use
-the game's own words for tile and level (`assets/lang/`), and the same form of address as the game. They are to be
-checked by native speakers before they go live. The long description keeps Steam's `[b]` markup.
+The English is the 2016 text, with the number of levels corrected to 48. The translations were machine-drafted and
+then reviewed (23 November 2026). They use the game's own words for tile and level (`assets/lang/`) and the same form
+of address as the game. The long description keeps Steam's `[b]` markup.
 
 In Steamworks, Spanish goes into both "Spanish – Spain" and "Spanish – Latin America", and Portuguese into
 "Brazilian Portuguese".
@@ -29,16 +29,16 @@ all on one single path. The game gets harder as the levels progress, always acco
 
 [b]Cubicolor[/b] ist ein minimalistisches Puzzlespiel mit beruhigender Klaviermusik.
 
-Die Regeln sind einfach: Ordne die Farbflächen auf dem Spielbrett einander zu und erreiche den Ausgang, alles auf
-einem einzigen Pfad. Jedes Feld lässt sich nur einmal betreten, bevor es ins Nichts stürzt. Das Spiel umfasst 48
-verschiedene Level, wird mit dem Fortschritt immer schwieriger und begleitet dich dabei stets mit entspannenden
+Die Regeln sind einfach: Bring die passenden Farbflächen auf dem Spielbrett zusammen und erreiche den Ausgang – und
+das alles auf einem einzigen Weg. Jedes Feld lässt sich nur einmal betreten, bevor es ins Nichts stürzt. Das Spiel
+umfasst 48 verschiedene Level, wird nach und nach schwieriger und begleitet dich dabei stets mit entspannenden
 Klavierklängen.
 
 **Short**
 
-Cubicolor ist ein minimalistisches Puzzlespiel. Die Regeln sind einfach: Ordne die Farbflächen auf dem Spielbrett
-einander zu und erreiche den Ausgang, alles auf einem einzigen Pfad. Mit jedem Level wird es schwieriger, stets
-begleitet von beruhigenden Klavierklängen.
+Cubicolor ist ein minimalistisches Puzzlespiel. Die Regeln sind einfach: Bring die passenden Farbflächen auf dem
+Spielbrett zusammen und erreiche den Ausgang – und das alles auf einem einzigen Weg. Mit jedem Level wird es
+schwieriger, während dich beruhigende Klavierklänge begleiten.
 
 ## French (fr)
 
@@ -46,25 +46,26 @@ begleitet von beruhigenden Klavierklängen.
 
 [b]Cubicolor[/b] est un jeu de réflexion minimaliste accompagné d'une musique de piano apaisante.
 
-Les règles sont simples : associez les zones de couleur du plateau et rejoignez la sortie, le tout en un seul chemin.
-Chaque case ne peut être touchée qu'une seule fois avant de tomber dans le néant. Le jeu propose 48 niveaux différents,
-de plus en plus difficiles à mesure que vous progressez, toujours accompagnés de mélodies de piano relaxantes.
+Les règles sont simples : associez les zones de couleur du plateau et rejoignez la sortie, le tout en un seul trajet.
+Chaque case ne peut être touchée qu'une seule fois avant de sombrer dans le néant. Le jeu propose 48 niveaux
+différents, de plus en plus difficiles à mesure que vous progressez, toujours accompagnés de mélodies de piano
+relaxantes.
 
 **Short**
 
 Cubicolor est un jeu de réflexion minimaliste. Les règles sont simples : associez les zones de couleur du plateau et
-rejoignez la sortie, le tout en un seul chemin. Le jeu devient de plus en plus difficile au fil des niveaux, toujours
+rejoignez la sortie, le tout en un seul trajet. Le jeu devient de plus en plus difficile au fil des niveaux, toujours
 accompagné de douces mélodies au piano.
 
 ## Spanish (es)
 
 **Long**
 
-[b]Cubicolor[/b] es un juego de puzles minimalista con una relajante música de piano.
+[b]Cubicolor[/b] es un juego de puzles minimalista con una tranquila música de piano.
 
 Las reglas son sencillas: empareja las zonas de color del tablero y llega a la salida, todo en un único recorrido.
-Cada casilla solo se puede pisar una vez antes de caer a la nada. El juego cuenta con 48 niveles distintos y se vuelve
-más difícil a medida que avanzas, siempre acompañado de relajantes melodías de piano.
+Cada casilla solo se puede pisar una vez antes de que caiga al vacío. El juego cuenta con 48 niveles distintos y se
+vuelve más difícil a medida que avanzas, siempre acompañado de relajantes melodías de piano.
 
 **Short**
 
@@ -76,10 +77,10 @@ tranquilas melodías de piano.
 
 **Long**
 
-[b]Cubicolor[/b] é um jogo de quebra-cabeça minimalista com uma música de piano relaxante.
+[b]Cubicolor[/b] é um jogo de quebra-cabeça minimalista com música de piano relaxante.
 
 As regras são simples: combine as áreas coloridas do tabuleiro e chegue à saída, tudo em um único caminho. Cada bloco
-só pode ser tocado uma vez antes de cair no nada. O jogo tem 48 fases diferentes e fica mais difícil conforme você
+só pode ser tocado uma vez antes de cair no vazio. O jogo tem 48 fases diferentes e fica mais difícil conforme você
 avança, sempre acompanhado de melodias suaves de piano.
 
 **Short**
@@ -94,15 +95,15 @@ de piano.
 
 [b]Cubicolor[/b] to minimalistyczna gra logiczna z kojącą muzyką fortepianową.
 
-Zasady są proste: dopasuj kolorowe pola na planszy i dotrzyj do wyjścia, wszystko jedną ścieżką. Każde pole można
-odwiedzić tylko raz, zanim zapadnie się w nicość. Gra oferuje 48 różnych poziomów, które stają się coraz trudniejsze,
-a przez cały czas towarzyszą ci relaksujące dźwięki fortepianu.
+Zasady są proste: dopasuj do siebie kolorowe pola na planszy i dotrzyj do wyjścia – a wszystko to jedną ścieżką.
+Każde pole można odwiedzić tylko raz, zanim zapadnie się w nicość. Gra oferuje 48 różnych poziomów, które stają się
+coraz trudniejsze, a przez cały czas towarzyszą ci relaksujące dźwięki fortepianu.
 
 **Short**
 
-Cubicolor to minimalistyczna gra logiczna. Zasady są proste: dopasuj kolorowe pola na planszy i dotrzyj do wyjścia,
-wszystko jedną ścieżką. Z każdym poziomem gra staje się trudniejsza, a przez cały czas towarzyszą ci kojące dźwięki
-fortepianu.
+Cubicolor to minimalistyczna gra logiczna. Zasady są proste: dopasuj do siebie kolorowe pola na planszy i dotrzyj do
+wyjścia – a wszystko to jedną ścieżką. Z każdym poziomem gra staje się trudniejsza, a przez cały czas towarzyszą ci
+kojące dźwięki fortepianu.
 
 ## Russian (ru)
 
@@ -110,14 +111,14 @@ fortepianu.
 
 [b]Cubicolor[/b] — минималистичная головоломка с успокаивающей фортепианной музыкой.
 
-Правила просты: сопоставьте цветные участки на поле и доберитесь до выхода, и всё это одним маршрутом. На каждую
-плитку можно ступить лишь один раз, после чего она падает в пустоту. В игре 48 разных уровней, и чем дальше вы
+Правила просты: соедините подходящие цветные участки на поле и доберитесь до выхода — всё это одним маршрутом. На
+каждую плитку можно ступить лишь один раз, после чего она падает в пустоту. В игре 48 разных уровней, и чем дальше вы
 продвигаетесь, тем сложнее они становятся, а расслабляющие фортепианные мелодии неизменно сопровождают вас.
 
 **Short**
 
-Cubicolor — минималистичная головоломка. Правила просты: сопоставьте цветные участки на поле и доберитесь до выхода,
-и всё это одним маршрутом. С каждым уровнем игра становится сложнее, а вас неизменно сопровождают успокаивающие
+Cubicolor — минималистичная головоломка. Правила просты: соедините подходящие цветные участки на поле и доберитесь до
+выхода — всё это одним маршрутом. С каждым уровнем игра становится сложнее, а вас неизменно сопровождают успокаивающие
 фортепианные мелодии.
 
 ## Japanese (ja)
@@ -126,11 +127,11 @@ Cubicolor — минималистичная головоломка. Прави�
 
 [b]Cubicolor[/b]は、心安らぐピアノ音楽とともに楽しむミニマルなパズルゲームです。
 
-ルールはシンプル。盤面の色を合わせながら、一筆書きの道のりで出口を目指しましょう。どのタイルも一度しか踏めず、踏んだあとは虚空へと落ちていきます。全48ステージ。先へ進むほど難しくなりますが、いつもリラックスできるピアノの調べがそばにあります。
+ルールはシンプル。盤面の色を合わせながら、一筆書きで出口を目指しましょう。どのタイルも一度しか踏めず、踏んだあとは虚空へと落ちていきます。全48ステージ。先へ進むほど難しくなりますが、いつもリラックスできるピアノの調べがそばにあります。
 
 **Short**
 
-Cubicolorはミニマルなパズルゲームです。ルールはシンプル。盤面の色を合わせながら、一筆書きの道のりで出口を目指しましょう。ステージが進むほど難しくなりますが、いつも心安らぐピアノの調べがあなたに寄り添います。
+Cubicolorはミニマルなパズルゲームです。ルールはシンプル。盤面の色を合わせながら、一筆書きで出口を目指しましょう。ステージが進むほど難しくなりますが、いつも心安らぐピアノの調べがあなたに寄り添います。
 
 ## Korean (ko)
 
