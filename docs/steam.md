@@ -102,9 +102,10 @@ published; builds are separate, and only go live where they are set live.
 8. Launch options: the one on the branch `test` gone. With the Windows executable named `cubicolor.win64.exe` the others
    fit both the old and the new build.
 9. The 32-bit depots (454191, 454194): not supported (decided 23 November 2026). They stay out of every new build, so
-   Steam keeps the 2018 version in them, and a 32-bit system keeps the old game. Check in Steamworks that both
-   depots, and the `cubicolor.win32.exe` launch option, are limited to 32-bit systems, so a 64-bit one never
-   installs or offers the old version beside the new one.
+   Steam keeps the 2018 version in them, and a 32-bit system keeps the old game. Checked on 23 November 2026: both
+   depots are limited to 32-bit systems and the 64-bit ones to 64-bit systems, and so are the two Windows launch
+   options, so a 64-bit system never installs or offers the old version beside the new one. The one Linux launch
+   option, `Cubicolor`, serves both architectures, so the new Linux executable keeps that name.
 10. Controller support, system requirements, store art, trailer, developer name and website on the store page.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
