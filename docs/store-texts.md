@@ -29,7 +29,7 @@ all on one single path. The game gets harder as the levels progress, always acco
 
 [b]Cubicolor[/b] ist ein minimalistisches Puzzlespiel mit beruhigender Klaviermusik.
 
-Die Regeln sind einfach: Ordne die Farbflächen auf dem Spielbrett einander zu und erreiche den Ausgang – alles auf
+Die Regeln sind einfach: Ordne die Farbflächen auf dem Spielbrett einander zu und erreiche den Ausgang, alles auf
 einem einzigen Pfad. Jedes Feld lässt sich nur einmal betreten, bevor es ins Nichts stürzt. Das Spiel umfasst 48
 verschiedene Level, wird mit dem Fortschritt immer schwieriger und begleitet dich dabei stets mit entspannenden
 Klavierklängen.
@@ -37,7 +37,7 @@ Klavierklängen.
 **Short**
 
 Cubicolor ist ein minimalistisches Puzzlespiel. Die Regeln sind einfach: Ordne die Farbflächen auf dem Spielbrett
-einander zu und erreiche den Ausgang – alles auf einem einzigen Pfad. Mit jedem Level wird es schwieriger, stets
+einander zu und erreiche den Ausgang, alles auf einem einzigen Pfad. Mit jedem Level wird es schwieriger, stets
 begleitet von beruhigenden Klavierklängen.
 
 ## French (fr)
@@ -94,13 +94,13 @@ de piano.
 
 [b]Cubicolor[/b] to minimalistyczna gra logiczna z kojącą muzyką fortepianową.
 
-Zasady są proste: dopasuj kolorowe pola na planszy i dotrzyj do wyjścia – wszystko jedną ścieżką. Każde pole można
+Zasady są proste: dopasuj kolorowe pola na planszy i dotrzyj do wyjścia, wszystko jedną ścieżką. Każde pole można
 odwiedzić tylko raz, zanim zapadnie się w nicość. Gra oferuje 48 różnych poziomów, które stają się coraz trudniejsze,
 a przez cały czas towarzyszą ci relaksujące dźwięki fortepianu.
 
 **Short**
 
-Cubicolor to minimalistyczna gra logiczna. Zasady są proste: dopasuj kolorowe pola na planszy i dotrzyj do wyjścia –
+Cubicolor to minimalistyczna gra logiczna. Zasady są proste: dopasuj kolorowe pola na planszy i dotrzyj do wyjścia,
 wszystko jedną ścieżką. Z każdym poziomem gra staje się trudniejsza, a przez cały czas towarzyszą ci kojące dźwięki
 fortepianu.
 
@@ -110,13 +110,13 @@ fortepianu.
 
 [b]Cubicolor[/b] — минималистичная головоломка с успокаивающей фортепианной музыкой.
 
-Правила просты: сопоставьте цветные участки на поле и доберитесь до выхода — и всё это одним маршрутом. На каждую
+Правила просты: сопоставьте цветные участки на поле и доберитесь до выхода, и всё это одним маршрутом. На каждую
 плитку можно ступить лишь один раз, после чего она падает в пустоту. В игре 48 разных уровней, и чем дальше вы
 продвигаетесь, тем сложнее они становятся, а расслабляющие фортепианные мелодии неизменно сопровождают вас.
 
 **Short**
 
-Cubicolor — минималистичная головоломка. Правила просты: сопоставьте цветные участки на поле и доберитесь до выхода —
+Cubicolor — минималистичная головоломка. Правила просты: сопоставьте цветные участки на поле и доберитесь до выхода,
 и всё это одним маршрутом. С каждым уровнем игра становится сложнее, а вас неизменно сопровождают успокаивающие
 фортепианные мелодии.
 
