@@ -124,7 +124,10 @@ published; builds are separate, and only go live where they are set live.
     - **Controller support:** the questionnaire was never started. Answer it once the controller support is tested
       on each system.
     - **Accessibility:** the questionnaire, optional.
-    - **Website and support:** a link to moltenplay.com from 2016; check it still leads somewhere.
+    - **Developer, publisher, website and support:** "Stefan Seil" as developer and publisher (was Moltenplay),
+      `https://srseil.com` as the website and `support@srseil.com` as the support email, in the draft since
+      23 November 2026. That address has to work before the release. A Steam developer page for the new name can
+      be linked later.
     - **Graphical assets:** Steamworks reports the store art in the newer, larger sizes is missing. Store: header,
       small, main and vertical capsules, page background, at least five screenshots of the new version. Library:
       capsule, header, hero and logo. Sizes as Steamworks states them when uploading.
