@@ -113,6 +113,22 @@ published; builds are separate, and only go live where they are set live.
    (`packaging/windows/package.sh`), so the others fit both the old and the new build.
 9. The 32-bit depots (454191, 454194): .NET has no 32-bit Linux. Decide what those players get.
 10. Controller support, system requirements, store art, trailer, developer name and website on the store page.
+    The requirements read Vista and OpenGL ES 3.0 today. What the new version needs, as the store's fields ask
+    (2026-11-30; the memory measured on Windows at 1920×1080, about 140 MB at most, so 1 GB leaves plenty):
+
+    | | Windows | macOS |
+    |---|---|---|
+    | OS | Windows 10 version 1703 or later, 64-bit | macOS 12 Monterey or later |
+    | Processor | 64-bit, with SSE4.2 (Intel since 2008, AMD since 2011) | Apple silicon or Intel |
+    | Memory | 1 GB RAM | 1 GB RAM |
+    | Graphics | Direct3D 10 class (feature level 10.0) | Any Mac that runs macOS 12 (Metal) |
+    | DirectX | Version 11 | |
+    | Storage | 100 MB | 100 MB |
+
+    Windows 10 1703 is the oldest with DirectWrite's font sets and per-monitor scaling as the game uses them; SSE4.2
+    is NativeAOT's default for x64 (x86-64-v2), never tried on an older processor. The Windows folder is 34 MB, the
+    universal app a little more; 100 MB leaves room for both. Controller support: Xbox controllers natively (XInput),
+    others through Steam Input, which presents them as one.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
     version on its branch must still start.
