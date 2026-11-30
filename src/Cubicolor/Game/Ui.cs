@@ -175,10 +175,12 @@ public sealed class Ui
         _text.Draw(Overlay, Tr(text), position, style, Px(size), color ?? TextColor);
 
     // Text in a rectangle: vertically centred, and centred, left or right aligned across it.
-    // A translation longer than the English is set smaller until it fits.
-    public void Label(string text, Rect rect, float size, Vector4? color = null, FontStyle style = FontStyle.Regular, Align align = Align.Centre)
+    // A translation longer than the English is set smaller until it fits. `translate` false shows the text as it is
+    // (a key's name, which the keyboard layout gives).
+    public void Label(string text, Rect rect, float size, Vector4? color = null, FontStyle style = FontStyle.Regular, Align align = Align.Centre,
+                      bool translate = true)
     {
-        text = Tr(text);
+        if (translate) text = Tr(text);
         float width = _text.Measure(text, style, Px(size));
         float room = rect.Width - Px(align == Align.Centre ? 12 : 0);
         if (width > room && room > 0)
@@ -293,7 +295,7 @@ public sealed class Ui
 
     // A button showing symbols (a controller's own, for one of its buttons) instead of a label, or `text` when
     // there are none.
-    public bool SymbolButton(string id, Rect rect, IReadOnlyList<string> symbols, string text, bool enabled = true)
+    public bool SymbolButton(string id, Rect rect, IReadOnlyList<string> symbols, string text, bool enabled = true, bool translate = true)
     {
         var (focused, activated) = Interact(id, rect, enabled);
         float radius = Px(5);
@@ -308,7 +310,7 @@ public sealed class Ui
             drawn &= _text.DrawSymbol(Overlay, symbol, new Vector2(x, rect.Centre.Y), size, color);
             x += size + gap;
         }
-        if (!drawn) Label(text, rect, 22, color);
+        if (!drawn) Label(text, rect, 22, color, translate: translate);
         return activated;
     }
 

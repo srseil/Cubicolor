@@ -181,7 +181,9 @@ public sealed class MenuScreen : IScreen
             bool typing = _rebinding == (action, false);
             Key key = settings.Keys[action];
             string[] keySymbol = !typing && KeySymbol(key) is { } symbol ? [symbol] : [];
-            if (ui.SymbolButton($"{label} key", ui.R(x + 170, rowY, 180, RowHeight), keySymbol, typing ? "Press a key" : KeyName(key)))
+            // A key's name is the layout's, not a text of the game's: "Left" stays the key, not the action translated.
+            if (ui.SymbolButton($"{label} key", ui.R(x + 170, rowY, 180, RowHeight), keySymbol, typing ? ui.Tr("Press a key") : KeyName(key),
+                                translate: false))
                 _rebinding = (action, false);
             GamepadButtons button = Flag(settings.Pad[action]);
             bool capturing = _rebinding == (action, true);
