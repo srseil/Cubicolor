@@ -1,0 +1,23 @@
+// The protected copy of the 2018 build's Windows depots alone, uploaded from Windows and merged on the branch into the
+// copy already there, as app_454190_windows.vdf is. old_454190.vdf has all five, for an upload from the Mac.
+"AppBuild"
+{
+    "AppID" "454190"
+    "Desc" "Cubicolor 1.2 for Windows (2018), saves protected"
+    "Preview" "1"
+    "ContentRoot" "../../artifacts/steam/old"
+    "BuildOutput" "../../artifacts/steam/output-old"
+    "Depots"
+    {
+        "454191"
+        {
+            "FileMapping" { "LocalPath" "windows32/*" "DepotPath" "." "Recursive" "1" }
+            "FileProperties" { "LocalPath" "windows32/project.godot" "Attributes" "userconfig" }
+        }
+        "454192"
+        {
+            "FileMapping" { "LocalPath" "windows64/*" "DepotPath" "." "Recursive" "1" }
+            "FileProperties" { "LocalPath" "windows64/project.godot" "Attributes" "userconfig" }
+        }
+    }
+}
