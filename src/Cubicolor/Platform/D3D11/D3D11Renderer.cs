@@ -363,15 +363,7 @@ internal sealed unsafe partial class D3D11Renderer : IRenderer
             _c.End(_timeEnd);
             _c.End(_disjoint);
         }
-        if (_swapChain != IntPtr.Zero)
-        {
-            var swapChain = new SwapChain(_swapChain);
-            IntPtr buffer = swapChain.Buffer();
-            _c.CopyResource(buffer, _resolved);
-            Com.Release(ref buffer);
-            int hr = swapChain.Present(_vsync ? 1u : 0, _tearing ? 0x200u /* ALLOW_TEARING */ : 0);
-            if (hr < 0) throw new InvalidOperationException($"Present failed (0x{hr:X8}, device: 0x{_d.RemovedReason:X8})");
-        }
+        if (_swapChain != IntPtr.Zero) Present();
         double cpuMs = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         Stats = new RenderStats(cpuMs, Stats.GpuMs, _drawCalls + (underlay.Length > 0 ? 1 : 0) + (overlay.Length > 0 ? 1 : 0),
             _triangles + total / 3, total);
@@ -387,6 +379,26 @@ internal sealed unsafe partial class D3D11Renderer : IRenderer
         Width = width;
         Height = height;
         return true;
+    }
+
+    // The resolved frame stays as it was drawn, the swap chain at its size: copied and presented again, it shows
+    // the same picture, under whatever the overlay draws on Present.
+    public bool ShowAgain()
+    {
+        if (_swapChain == IntPtr.Zero || !_drawn) return false;
+        Present();
+        ReportDebugMessages();
+        return true;
+    }
+
+    private void Present()
+    {
+        var swapChain = new SwapChain(_swapChain);
+        IntPtr buffer = swapChain.Buffer();
+        _c.CopyResource(buffer, _resolved);
+        Com.Release(ref buffer);
+        int hr = swapChain.Present(_vsync ? 1u : 0, _tearing ? 0x200u /* ALLOW_TEARING */ : 0);
+        if (hr < 0) throw new InvalidOperationException($"Present failed (0x{hr:X8}, device: 0x{_d.RemovedReason:X8})");
     }
 
     private void UploadOverlay(int count)

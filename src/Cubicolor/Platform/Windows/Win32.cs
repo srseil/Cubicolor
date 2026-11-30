@@ -155,4 +155,10 @@ internal static unsafe partial class Win32
         fixed (char* open = "open", file = url)
             ShellExecuteW(IntPtr.Zero, open, file, null, null, 1 /* SW_SHOWNORMAL */);
     }
+
+    // Whether Steam put its overlay into the game, as it does when it starts the game with the overlay on.
+    public static bool SteamOverlayLoaded()
+    {
+        fixed (char* name = "GameOverlayRenderer64.dll") return GetModuleHandleW(name) != IntPtr.Zero;
+    }
 }

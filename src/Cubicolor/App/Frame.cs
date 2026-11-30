@@ -25,6 +25,11 @@ internal sealed class Frame(GameContext context, IScreen first)
     public bool Unchanged { get; private set; }
     public bool SkipUnchanged { get; init; }
 
+    // An unchanged frame is still shown again (not drawn): Steam's overlay draws on each frame shown, and waits
+    // for one after Shift+Tab or to show a notification. ShownAgain says the last Run did so.
+    public bool ShowUnchangedAgain { get; init; }
+    public bool ShownAgain { get; private set; }
+
     private readonly Snapshot _drawn = new();
 
     // `draw` false runs the game without showing it (a hidden window); the next frame then draws in any case.
@@ -39,7 +44,7 @@ internal sealed class Frame(GameContext context, IScreen first)
         Screen = Screen.Frame(seconds, _scene);
         UpdateMs = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         ReadOnlySpan<OverlayVertex> underlay = context.Ui.Underlay.Vertices, overlay = context.Ui.Overlay.Vertices;
-        Unchanged = false;
+        Unchanged = ShownAgain = false;
         if (!draw)
         {
             _drawn.Clear();
@@ -48,6 +53,7 @@ internal sealed class Frame(GameContext context, IScreen first)
         if (SkipUnchanged && _drawn.Matches(_scene, underlay, overlay, width, height))
         {
             Unchanged = true;
+            ShownAgain = ShowUnchangedAgain && context.Renderer.ShowAgain();
             return true;
         }
         bool drawn = context.Renderer.Draw(_scene, underlay, overlay);

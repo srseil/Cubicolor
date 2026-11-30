@@ -329,7 +329,10 @@ internal static class Program
         context.ApplyDisplay = s => window.SetFullscreen(s.Fullscreen);
         context.OpenUrl = desktop.OpenUrl;
         if (settings.Fullscreen) window.SetFullscreen(true);
-        var frame = new Frame(context, FirstScreen(context, level)) { SkipUnchanged = true };
+        // Steam's overlay on Windows draws when a frame is presented, so a still picture is presented again for it.
+        bool overlay = OperatingSystem.IsWindows() && Win32.SteamOverlayLoaded();
+        if (overlay) Log.Info("Steam overlay: loaded, a still picture is shown again each frame");
+        var frame = new Frame(context, FirstScreen(context, level)) { SkipUnchanged = true, ShowUnchangedAgain = overlay };
 
         var clock = Stopwatch.StartNew();
         double last = 0;
@@ -368,7 +371,7 @@ internal static class Program
                 // hidden window a tenth, which keeps the game going (a fade, a level's sounds) at next to no cost.
                 if (!visible) window.WaitForEvent(0.1);
                 else if (!drawn) Thread.Sleep(5);
-                else if (frame.Unchanged) window.WaitForEvent(1.0 / 60);
+                else if (frame.Unchanged && !frame.ShownAgain) window.WaitForEvent(1.0 / 60);
                 else if (!settings.VSync) Thread.Sleep(1);
                 meter?.Count(frame, visible, now);
                 script?.AfterFrame(null);

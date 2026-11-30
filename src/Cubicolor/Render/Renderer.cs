@@ -89,6 +89,10 @@ public interface IRenderer : IDisposable
     // the overlay's on top. Returns false when nothing could be drawn (a window with no drawable yet).
     bool Draw(Scene scene, ReadOnlySpan<OverlayVertex> underlay, ReadOnlySpan<OverlayVertex> overlay);
 
+    // Shows the last drawn frame once more, drawing nothing: for a window that something else draws over on each
+    // frame shown (Steam's overlay). False where there is nothing to show again or no need.
+    bool ShowAgain() => false;
+
     RenderStats Stats { get; }
 
     // The last drawn frame as RGBA bytes, row 0 at the top. For screenshots, which headless runs take.

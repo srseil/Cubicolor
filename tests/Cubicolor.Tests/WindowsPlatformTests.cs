@@ -98,7 +98,7 @@ public sealed class WindowsPlatformTests
         Assert.Equal(64, renderer.Width);
     }
 
-    // The swap chain's path (create, resize, copy, present) on a window that is never shown.
+    // The swap chain's path (create, resize, copy, present, show again) on a window that is never shown.
     [Fact]
     public unsafe void Direct3D_presents_to_a_window()
     {
@@ -113,10 +113,12 @@ public sealed class WindowsPlatformTests
             using (var renderer = new D3D11Renderer(window, () => size, vsync: false))
             {
                 var scene = new Scene { Background = new Vector4(0, 1, 0, 1) };
+                Assert.False(renderer.ShowAgain());
                 Assert.True(renderer.Draw(scene, [], []));
                 size = (90, 60);
                 Assert.True(renderer.Draw(scene, [], []));
                 Assert.Equal(new byte[] { 0, 255, 0, 255 }, renderer.ReadPixels()[..4]);
+                Assert.True(renderer.ShowAgain());
             }
             using (var renderer = new D3D11Renderer(window, () => size, vsync: true))
                 Assert.True(renderer.Draw(new Scene(), [], []));
