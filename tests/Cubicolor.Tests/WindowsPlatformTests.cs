@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using Cubicolor.Platform.D3D11;
 using Cubicolor.Platform.Windows;
 using Cubicolor.Render;
@@ -136,4 +137,25 @@ public sealed class WindowsPlatformTests
         System.Threading.Thread.Sleep(200);
         output.Watch();
     }
+
+    // The first read already asks every slot: a controller that is on when the game starts is in use at once.
+    [Fact]
+    public void XInput_finds_a_connected_controller_on_the_first_read()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+        bool any = Enumerable.Range(0, 4).Any(slot => XInputGetState((uint) slot, out _) == 0);
+        Assert.SkipUnless(any, "No controller connected");
+        Assert.True(new XInput().Read().Connected);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct XInputState
+    {
+        public uint PacketNumber;
+        public ushort Buttons;
+        public byte LeftTrigger, RightTrigger;
+        public short LeftX, LeftY, RightX, RightY;
+    }
+
+    [DllImport("xinput1_4.dll")] private static extern uint XInputGetState(uint slot, out XInputState state);
 }

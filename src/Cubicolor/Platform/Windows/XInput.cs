@@ -26,15 +26,15 @@ internal sealed unsafe partial class XInput
 
     private readonly bool[] _connected = new bool[Slots];
     private readonly uint[] _packets = new uint[Slots];
-    private long _lastScan = long.MinValue;
+    private long _nextScan;
     private int _current = -1, _announced = -2;
     private GamepadButtons _previous;
 
     public GamepadState Read()
     {
         long now = Environment.TickCount64;
-        bool scan = now - _lastScan >= 1000;
-        if (scan) _lastScan = now;
+        bool scan = now >= _nextScan;
+        if (scan) _nextScan = now + 1000;
 
         State chosen = default;
         int first = -1;
