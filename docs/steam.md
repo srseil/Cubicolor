@@ -151,5 +151,11 @@ published; builds are separate, and only go live where they are set live.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
     version on its branch must still start.
-12. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
+12. Steam Input (Application → Steam Input): the default configuration "Generic Gamepad" instead of "Keyboard and Mouse
+    (WASD)", which turns a PlayStation pad into keys the game doesn't read; and Steam Input on for PlayStation, Nintendo
+    Switch, Generic (DirectInput) and Future devices, not Xbox, which the game reads itself. Tested 2026-11-30 with a
+    PlayStation pad on Windows through the local Gamepad template. It applies to every branch, so with the release:
+    whether the Java version handles a gamepad is unknown. Steamworks has unpublished changes of unknown origin
+    waiting; read them on the Publish tab before publishing this.
+13. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
     and an Update Visibility Round.
