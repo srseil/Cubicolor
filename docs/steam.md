@@ -32,8 +32,13 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   the player's, which the 2018 build doesn't flag. The new version's progress lies elsewhere and is safe, but whoever was
   updated and hasn't started the new version yet would lose everything. **So `default` is never rolled back to 2752730,
   and that build is never offered as a branch.** `packaging/steam/old_454190.vdf` is the same content with the files
-  flagged, for both. Tested on macOS: from the new version to this copy, Steam left both files alone. Windows and Linux
-  still need theirs.
+  flagged, for both. Tested on macOS and Windows: from the new version to this copy, Steam left the files alone.
+  Linux still needs its test.
+- **The update keeps the saves, on Windows** (2026-11-30): from the 2018 build with six levels solved and music and
+  sound at 60, switching to the beta left `progress.bin` and `project.godot` byte for byte as they were; the new version
+  started from Steam with the six levels and both volumes, and only read the files. Back on `legacy`, Steam left them
+  alone too, and the old version showed its six levels (it never read its settings back). The overlay needed a fix: it
+  draws when a frame is presented, and an idle menu presented none.
 - **Without a ticked box for 64-bit macOS, Steam doesn't install the game on a current macOS.** The one for Intel is
   ticked since 2026-11-22, which holds for the old version too (it runs under Rosetta).
 - **Steam starts the universal app as x86-64** on Apple silicon, under Rosetta, though Steam itself runs natively;
@@ -109,7 +114,8 @@ published; builds are separate, and only go live where they are set live.
 3. On the Builds page, "Create new app branch", twice: one for the new build, with a password, and one for the
    protected copy of the 2018 build.
 4. Upload (`Preview` `0`), set the build live on the new branch, and check which depots it holds.
-5. Done on macOS (2026-11-22), with the protected copy on the way back; the overlay works. On each other system: install the public build, solve some levels, switch to the branch, check the progress and settings,
+5. Done on macOS (2026-11-22) and Windows (2026-11-30), with the protected copy on the way back; the overlay works on
+   both. An achievement being granted is still to be seen. On Linux: install the public build, solve some levels, switch to the branch, check the progress and settings,
    play, switch back. Start it from the library; look at the overlay and at an achievement being granted.
 6. Steam Cloud, with "Enable cloud support for developers only" first: a quota and a number of files; `progress.txt`
    and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, with root overrides to MacAppSupport and

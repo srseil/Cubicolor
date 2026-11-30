@@ -404,3 +404,7 @@ macOS-only and moves on its own.
   48 levels play through the real game headless on Direct3D; the menus, levels, CJK text and every store image
   render as on macOS. A NativeAOT `cubicolor.win64.exe` (7.4 MB) builds with `packaging/windows/package.sh`. Not yet
   checked by a person: the game in a window (input, fullscreen, DPI changes, sound, a controller).
+- 2026-11-30: **the migration test passes on Windows,** on real Steam: 2018 build, beta, and back to the protected copy
+  (`docs/steam.md`), uploaded from Windows (Steam merges a build with some depots into the branch's). Played in a window
+  by Stefan: resizing, two monitors, an Xbox controller, Steam's overlay (after a fix), the NVIDIA GPU. Open: Linux, the
+  32-bit Windows depot, code signing (Smart App Control, deferred).
