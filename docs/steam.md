@@ -61,7 +61,7 @@ packaging/steam/content.sh artifacts/macos/Cubicolor.app
 
 Windows is packaged on the laptop, in Git Bash, with the same SDK in `packaging/steam/sdk`; its folder
 (`artifacts/windows/Cubicolor`) is then copied beside the Mac's package and both are laid out together, since one app
-build uploads every depot it lists. The Windows depot's line in `app_454190.vdf` is uncommented once that port is
+build uploads every depot it lists. The Windows depot is in `app_454190.vdf` since 2026-11-30, once that port was
 played and checked.
 
 ```bash
@@ -79,6 +79,12 @@ sdk/tools/ContentBuilder/builder_osx/steamcmd.sh +login <account> +run_app_build
 `Preview` is `1` until the manifests it writes have been read. The macOS one ran on 2026-11-22: the old save files are
 in it, where they were, flagged `userconfig`, and unchanged from the live build.
 Never commit the SDK or its libraries, and never ship `steam_appid.txt`.
+
+The protected copy of the 2018 build (`old_454190.vdf`) holds all five depots, each as Steam's console downloads it
+(`download_depot 454190 <depot> <manifest>`, the manifests in the app's public configuration), in a folder of its own
+in `artifacts/steam/old`: `macos` (with `Cubicolor.app` in it), `windows32`, `windows64`, `linux32` and `linux64`.
+The Linux ones are downloaded on the Mac: Steam on Windows drops the executable flag of the launcher, Java and its
+libraries. Their save files are byte for byte the ones in `packaging/steam/legacy` (checked 2026-11-30).
 
 **Before any build goes to `default`:** read in Steamworks which depots the build holds. Whether a build that leaves
 a depot out keeps its last content is unverified, and Windows and Linux players must not lose theirs.
