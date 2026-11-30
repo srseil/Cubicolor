@@ -44,6 +44,8 @@ internal static class Program
                                   into ffmpeg makes a video of it)
           --art <dir>             render the Steam store and library images, the icon and screenshots into <dir>
           --check-steam           whether the Steam library beside the game has everything it calls (Steam isn't started)
+          --achievement <difficulty> grant|clear
+                                  give or take the account's achievement for normal, smart or genius, through Steam
           --perf                  headless: report frame times (CPU, GPU), draw calls and allocations at the end;
                                   in a window: log frames drawn, still and hidden and the CPU used, every 5 s
         """;
@@ -88,6 +90,17 @@ internal static class Program
                     case "--art": art = args[++i]; headless = true; break;
                     case "--perf": perf = true; break;
                     case "--check-steam": return Steam.Check() ? 0 : 1;
+                    case "--achievement":
+                    {
+                        Difficulty difficulty = Enum.Parse<Difficulty>(args[++i], ignoreCase: true);
+                        bool grant = args[++i] switch
+                        {
+                            "grant" => true,
+                            "clear" => false,
+                            _ => throw new ArgumentException($"--achievement takes grant or clear, not {args[i]}"),
+                        };
+                        return Steam.ChangeAchievement(difficulty, grant) ? 0 : 1;
+                    }
                     case "--timeout": timeout = double.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--size":
                         string[] parts = args[++i].Split('x');
