@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
+using Cubicolor.Platform;
 using Cubicolor.Platform.D3D11;
 using Cubicolor.Platform.Windows;
 using Cubicolor.Render;
@@ -136,6 +137,24 @@ public sealed class WindowsPlatformTests
         Assert.SkipWhen(output == null, "No sound device");
         System.Threading.Thread.Sleep(200);
         output.Watch();
+    }
+
+    // Every controller button and keycap the controls screen names has a glyph in the system's icon font.
+    [Fact]
+    public void Every_controller_button_and_key_symbol_exists()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows only");
+        GamepadButtons[] buttons =
+        [
+            GamepadButtons.South, GamepadButtons.East, GamepadButtons.West, GamepadButtons.North, GamepadButtons.LeftShoulder,
+            GamepadButtons.RightShoulder, GamepadButtons.Menu, GamepadButtons.Options, GamepadButtons.Up, GamepadButtons.Down,
+            GamepadButtons.Left, GamepadButtons.Right,
+        ];
+        foreach (GamepadButtons button in buttons)
+            Assert.True(SegoeSymbols.For(button) is [var name] && SegoeSymbols.Rasterize(name, 24) is { Width: > 4, Height: > 4 }, $"{button}");
+        foreach (Key key in Enum.GetValues<Key>())
+            if (SegoeSymbols.For(key) is { } name)
+                Assert.True(SegoeSymbols.Rasterize(name, 24) is { Width: > 4, Height: > 4 }, $"{key}");
     }
 
     // The first read already asks every slot: a controller that is on when the game starts is in use at once.

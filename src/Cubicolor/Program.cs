@@ -55,7 +55,7 @@ internal static class Program
 
     private static readonly Host Native = OperatingSystem.IsWindows()
         ? new(SaveLocations.Platform.Windows, size => new D3D11Renderer(IntPtr.Zero, size, vsync: false), new DirectWriteFontLoader(),
-            null, ScanCodes.Name, _ => null)
+            SegoeSymbols.Rasterize, ScanCodes.Name, SegoeSymbols.For)
         : new(SaveLocations.Platform.MacOS, size => new MetalRenderer(IntPtr.Zero, size, vsync: false), new CoreTextFontLoader(),
             SymbolImages.Rasterize, KeyCodes.Name, KeyCodes.Symbol);
 
