@@ -15,8 +15,10 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   new macOS and Linux builds fit them as they are.
 - **Achievements** COMPLETE_NORMAL, COMPLETE_SMART and COMPLETE_GENIUS exist under exactly these names.
 - **The packaged game talks to Steam** (2026-11-22, started with `SteamAppId=454190` in the environment, on an
-  account that owns it): it is recognised, and reads the language and the three achievements. Setting an
-  achievement hasn't been tried.
+  account that owns it): it is recognised, and reads the language and the three achievements. Granting one
+  works (2026-11-30, Windows): `--achievement smart grant` went through the game's own unlock, the profile showed it,
+  and `--achievement smart clear` took it away again. Steam uploads stats as the game exits, and defers a store that
+  comes within about a minute of the last (`stats_log.txt` in Steam's logs).
 - **Steam reports `english`** there. English is the only language Steamworks lists for the game, and Steam's answer
   comes before the system's, so the ten languages must be listed by the time the update goes out.
 - **Cloud:** quota 0, one rule (`savestates/*.xml`) with a macOS override.
@@ -115,7 +117,7 @@ published; builds are separate, and only go live where they are set live.
    protected copy of the 2018 build.
 4. Upload (`Preview` `0`), set the build live on the new branch, and check which depots it holds.
 5. Done on macOS (2026-11-22) and Windows (2026-11-30), with the protected copy on the way back; the overlay works on
-   both. An achievement being granted is still to be seen. On Linux: install the public build, solve some levels, switch to the branch, check the progress and settings,
+   both. On Linux: install the public build, solve some levels, switch to the branch, check the progress and settings,
    play, switch back. Start it from the library; look at the overlay and at an achievement being granted.
 6. Steam Cloud, with "Enable cloud support for developers only" first: a quota and a number of files; `progress.txt`
    and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, with root overrides to MacAppSupport and
