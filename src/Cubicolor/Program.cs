@@ -407,7 +407,7 @@ internal static class Program
         public static Desktop Windows(int width, int height, string assets, bool vsync)
         {
             Win32.StartWindowed();
-            var window = new Win32Window(width, height, "Cubicolor", Path.Combine(assets, "icon.png"));
+            var window = new Win32Window(width, height, "Cubicolor");
             var renderer = new D3D11Renderer(window.Handle, () => (window.PixelWidth, window.PixelHeight), vsync);
             return new Desktop(window, new WindowsInput(window), renderer, WasapiOutput.Start, Win32.PreferredLanguages, Win32.OpenUrl);
         }

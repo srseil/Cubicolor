@@ -36,7 +36,7 @@ internal sealed unsafe class Win32Window : IWindow
 
     private const int MinWidth = 480, MinHeight = 360;
 
-    public Win32Window(int width, int height, string title, string? iconPath)
+    public Win32Window(int width, int height, string title)
     {
         _current = this;
         IntPtr instance = GetModuleHandleW(null);
@@ -50,13 +50,17 @@ internal sealed unsafe class Win32Window : IWindow
                 Instance = instance,
                 Cursor = LoadCursorW(IntPtr.Zero, 32512 /* IDC_ARROW */),
                 ClassName = className,
+                // The class has the icon too, so the window has one from the moment it exists, before SetIcon gives
+                // it the sizes for its monitor. Shared: the system owns these.
+                Icon = LoadImageW(instance, 32512, 1 /* IMAGE_ICON */, 0, 0, 0x8040 /* LR_SHARED | LR_DEFAULTSIZE */),
+                SmallIcon = LoadImageW(instance, 32512, 1, GetSystemMetrics(49 /* SM_CXSMICON */), GetSystemMetrics(50), 0x8000),
             };
             if (RegisterClassExW(&windowClass) == 0) throw new InvalidOperationException($"RegisterClassEx failed ({Marshal.GetLastPInvokeError()})");
             Handle = CreateWindowExW(0, className, text, WS_OVERLAPPEDWINDOW, unchecked((int) 0x80000000), 0, 640, 480,
                 IntPtr.Zero, IntPtr.Zero, instance, IntPtr.Zero);
         }
         if (Handle == IntPtr.Zero) throw new InvalidOperationException("CreateWindowEx failed");
-        if (iconPath != null) SetIcon(iconPath);
+        SetIcon();
 
         // Sized only now that the window knows its monitor's scale: `width` × `height` points of client area,
         // no more than the monitor's work area, centred on it.
@@ -76,20 +80,15 @@ internal sealed unsafe class Win32Window : IWindow
         Log.Info($"Window created: {Width}x{Height} points, {PixelWidth}x{PixelHeight} pixels");
     }
 
-    // The window's icon, from the game's own PNG (Windows reads PNG icons since Vista): the title bar's and
-    // Alt-Tab's. The taskbar shows the executable's icon once the game is packaged.
-    private void SetIcon(string path)
+    // The window's icon, the taskbar's, the title bar's and Alt-Tab's: the executable's own (Cubicolor.ico, the
+    // plain cube, which the build embeds as resource 32512), in the sizes this monitor's scale wants.
+    private void SetIcon()
     {
-        if (!File.Exists(path)) return;
-        byte[] png = File.ReadAllBytes(path);
+        IntPtr instance = GetModuleHandleW(null);
         uint dpi = GetDpiForWindow(Handle);
-        fixed (byte* data = png)
-        {
-            _bigIcon = CreateIconFromResourceEx(data, (uint) png.Length, 1, 0x00030000, GetSystemMetricsForDpi(11 /* SM_CXICON */, dpi),
-                GetSystemMetricsForDpi(12, dpi), 0);
-            _smallIcon = CreateIconFromResourceEx(data, (uint) png.Length, 1, 0x00030000, GetSystemMetricsForDpi(49 /* SM_CXSMICON */, dpi),
-                GetSystemMetricsForDpi(50, dpi), 0);
-        }
+        _bigIcon = LoadImageW(instance, 32512, 1 /* IMAGE_ICON */, GetSystemMetricsForDpi(11 /* SM_CXICON */, dpi), GetSystemMetricsForDpi(12, dpi), 0);
+        _smallIcon = LoadImageW(instance, 32512, 1, GetSystemMetricsForDpi(49 /* SM_CXSMICON */, dpi), GetSystemMetricsForDpi(50, dpi), 0);
+        if (_bigIcon == IntPtr.Zero) Log.Warn("The executable has no icon");
         if (_bigIcon != IntPtr.Zero) SendMessageW(Handle, WM_SETICON, 1 /* ICON_BIG */, _bigIcon);
         if (_smallIcon != IntPtr.Zero) SendMessageW(Handle, WM_SETICON, 0 /* ICON_SMALL */, _smallIcon);
     }

@@ -95,7 +95,8 @@ internal static unsafe partial class Win32
     [LibraryImport(User32)] public static partial IntPtr LoadCursorW(IntPtr instance, nint name);
     [LibraryImport(User32)] public static partial nint SendMessageW(IntPtr window, uint message, nuint wParam, nint lParam);
     [LibraryImport(User32)] public static partial int GetSystemMetricsForDpi(int index, uint dpi);
-    [LibraryImport(User32)] public static partial IntPtr CreateIconFromResourceEx(byte* data, uint size, int icon, uint version, int width, int height, uint flags);
+    [LibraryImport(User32)] public static partial int GetSystemMetrics(int index);
+    [LibraryImport(User32)] public static partial IntPtr LoadImageW(IntPtr instance, IntPtr name, uint type, int width, int height, uint flags);
     [LibraryImport(User32)] public static partial int DestroyIcon(IntPtr icon);
     [LibraryImport(User32)] public static partial uint MapVirtualKeyExW(uint code, uint mapType, IntPtr layout);
     [LibraryImport(User32)] public static partial IntPtr GetKeyboardLayout(uint thread);
