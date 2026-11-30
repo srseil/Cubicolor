@@ -127,7 +127,10 @@ published; builds are separate, and only go live where they are set live.
    The store page's languages and texts are set apart from them, and the achievements' under Achievement Localization.
 8. Launch options: the one on the branch `test` gone. The Windows executable is named `cubicolor.win64.exe`
    (`packaging/windows/package.sh`), so the others fit both the old and the new build.
-9. The 32-bit depots (454191, 454194): .NET has no 32-bit Linux. Decide what those players get.
+9. The 32-bit depots (454191, 454194) keep the old version (decided 2026-11-30, Stefan): Godot on Windows, Java on
+   Linux. No build uploads them, so merging keeps what they hold, launch options and saves included. Valve ended
+   Steam on 32-bit Windows in 2026. Check before the release that the merged build on `default` still lists them with
+   their 2018 manifests.
 10. Controller support, system requirements, store art, trailer, developer name and website on the store page.
     The requirements read Vista and OpenGL ES 3.0 today. What the new version needs, as the store's fields ask
     (2026-11-30; the memory measured on Windows at 1920×1080, about 140 MB at most, so 1 GB leaves plenty):

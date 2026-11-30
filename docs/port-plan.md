@@ -163,7 +163,8 @@ tools/                     development tools (sound lab, store-art renders)
   too.
 - **Builds:** .NET 11 NativeAOT, one self-contained binary per OS (.NET 10 until 2026-11-23, §9.13).
   - macOS ships as a universal arm64 and x64 `.app`, signed and notarized. It is built on this Mac.
-  - Windows and Linux ship x64; 32-bit is dropped.
+  - Windows and Linux ship x64. The 32-bit depots keep the old version and get no updates (decided 2026-11-30,
+    Stefan; `docs/steam.md`).
   - NativeAOT cannot cross-compile between operating systems, so Windows and Linux are built on
     Stefan's dual-boot laptop. GitHub Actions can be added for CI later.
 
@@ -406,5 +407,5 @@ macOS-only and moves on its own.
   checked by a person: the game in a window (input, fullscreen, DPI changes, sound, a controller).
 - 2026-11-30: **the migration test passes on Windows,** on real Steam: 2018 build, beta, and back to the protected copy
   (`docs/steam.md`), uploaded from Windows (Steam merges a build with some depots into the branch's). Played in a window
-  by Stefan: resizing, two monitors, an Xbox controller, Steam's overlay (after a fix), the NVIDIA GPU. Open: Linux, the
-  32-bit Windows depot, code signing (Smart App Control, deferred).
+  by Stefan: resizing, two monitors, an Xbox controller, Steam's overlay (after a fix), the NVIDIA GPU. Open: Linux, code
+  signing (Smart App Control, deferred).
