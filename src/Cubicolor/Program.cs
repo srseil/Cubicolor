@@ -358,7 +358,11 @@ internal static class Program
             try
             {
                 bool visible = window.IsVisible;
-                bool drawn = frame.Run(input, seconds, renderer.Width, renderer.Height, draw: visible);
+                // Laid out for the window as it is now. The renderer's size is the last drawn frame's: after a resize,
+                // an idle menu laid out at that size would look unchanged, never be drawn anew, and take clicks
+                // where the old layout had its buttons.
+                var (pixelWidth, pixelHeight) = desktop.PixelSize();
+                bool drawn = frame.Run(input, seconds, pixelWidth, pixelHeight, draw: visible);
                 // Presenting paces a frame that was drawn (with vsync); one that was not waits here instead: a
                 // still picture until the next event or a sixtieth of a second, for controllers and timers, and a
                 // hidden window a tenth, which keeps the game going (a fade, a level's sounds) at next to no cost.
@@ -383,10 +387,12 @@ internal static class Program
 
     // A window and what comes with it on each system: its input, a renderer drawing into it, the sound output, the
     // user's languages and the web browser.
-    private sealed class Desktop(IWindow window, IInput input, IRenderer renderer, Func<Mixer, IAudioOutput?> audioOutput,
-                                 Func<string[]> preferredLanguages, Action<string> openUrl) : IDisposable
+    private sealed class Desktop(IWindow window, Func<(int Width, int Height)> pixelSize, IInput input, IRenderer renderer,
+                                 Func<Mixer, IAudioOutput?> audioOutput, Func<string[]> preferredLanguages, Action<string> openUrl) : IDisposable
     {
         public IWindow Window { get; } = window;
+        // What the window can show now, in pixels: what the renderer draws and the UI is laid out for.
+        public Func<(int Width, int Height)> PixelSize { get; } = pixelSize;
         public IInput Input { get; } = input;
         public IRenderer Renderer { get; } = renderer;
         public Func<Mixer, IAudioOutput?> AudioOutput { get; } = audioOutput;
@@ -399,17 +405,19 @@ internal static class Program
             // A bundle has its icon from Info.plist; run straight from a build, the Dock gets it here.
             AppKit.SetIcon(Path.Combine(assets, "icon.png"));
             var window = new MacWindow(width, height, "Cubicolor");
-            var renderer = new MetalRenderer(window.MetalLayer, () =>
-                ((int) MathF.Round(window.Width * window.PixelDensity), (int) MathF.Round(window.Height * window.PixelDensity)), vsync);
-            return new Desktop(window, new MacInput(window), renderer, CoreAudioOutput.Start, AppKit.PreferredLanguages, AppKit.OpenUrl);
+            Func<(int, int)> size = () =>
+                ((int) MathF.Round(window.Width * window.PixelDensity), (int) MathF.Round(window.Height * window.PixelDensity));
+            var renderer = new MetalRenderer(window.MetalLayer, size, vsync);
+            return new Desktop(window, size, new MacInput(window), renderer, CoreAudioOutput.Start, AppKit.PreferredLanguages, AppKit.OpenUrl);
         }
 
         public static Desktop Windows(int width, int height, string assets, bool vsync)
         {
             Win32.StartWindowed();
             var window = new Win32Window(width, height, "Cubicolor");
-            var renderer = new D3D11Renderer(window.Handle, () => (window.PixelWidth, window.PixelHeight), vsync);
-            return new Desktop(window, new WindowsInput(window), renderer, WasapiOutput.Start, Win32.PreferredLanguages, Win32.OpenUrl);
+            Func<(int, int)> size = () => (window.PixelWidth, window.PixelHeight);
+            var renderer = new D3D11Renderer(window.Handle, size, vsync);
+            return new Desktop(window, size, new WindowsInput(window), renderer, WasapiOutput.Start, Win32.PreferredLanguages, Win32.OpenUrl);
         }
 
         public void Dispose()
