@@ -121,12 +121,19 @@ published; builds are separate, and only go live where they are set live.
    play, switch back. Start it from the library; look at the overlay and at an achievement being granted.
 6. Steam Cloud, with "Enable cloud support for developers only" first: a quota and a number of files; `progress.txt`
    and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, with root overrides to MacAppSupport and
-   LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced.
+   LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced. `settings.txt` carries fullscreen and
+   VSync along with the volumes and keys; synced anyway. **With the release, not before** (decided 2026-11-30, Stefan):
+   Cloud settings only take effect when published, even for developers only, and publishing takes everything pending
+   with it, item 7's languages included. Set it up then, and test it on the beta just before `default` changes. Today
+   the quota is 0, so Cloud is off; the Auto-Cloud rules show once a quota is set.
 
 ### For the release
 
 7. Base languages on the Manage Depots page: the ten, and Latin American Spanish, which reads the Spanish table.
    The store page's languages and texts are set apart from them, and the achievements' under Achievement Localization.
+   Both are entered and wait unpublished since 2026-11-23 (the Publish tab's differences: "stats" and "common"):
+   published, they'd list the languages for the old version too, which is English only. Until then Steam reports
+   `english` to the game.
 8. Launch options: the one on the branch `test` gone. The Windows executable is named `cubicolor.win64.exe`
    (`packaging/windows/package.sh`), so the others fit both the old and the new build.
 9. The 32-bit depots (454191, 454194) keep the old version (decided 2026-11-30, Stefan): Godot on Windows, Java on
@@ -157,7 +164,6 @@ published; builds are separate, and only go live where they are set live.
     (WASD)", which turns a PlayStation pad into keys the game doesn't read; and Steam Input on for PlayStation, Nintendo
     Switch, Generic (DirectInput) and Future devices, not Xbox, which the game reads itself. Tested 2026-11-30 with a
     PlayStation pad on Windows through the local Gamepad template. It applies to every branch, so with the release:
-    whether the Java version handles a gamepad is unknown. Steamworks has unpublished changes of unknown origin
-    waiting; read them on the Publish tab before publishing this.
+    whether the Java version handles a gamepad is unknown. Publishing it also publishes item 7's waiting changes.
 13. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
     and an Update Visibility Round.
