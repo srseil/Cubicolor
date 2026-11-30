@@ -111,7 +111,8 @@ public sealed class MenuScreen : IScreen
         }
         ui.Overlay.Opacity = 1;
 
-        ui.Label(Version, ui.P(width - ui.TextWidth(Version, 18) / ui.Scale - 20, 690), 18);
+        // In the window's corner, not the canvas's, which a window of another shape centres with room around it.
+        ui.Label(Version, ui.Size - new Vector2(ui.TextWidth(Version, 18) + ui.Px(20), ui.Px(30)), 18);
         if (ui.Clicked) _context.Audio.Play(Sound.Click);
         return next;
     }
