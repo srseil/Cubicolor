@@ -4,15 +4,15 @@
 #
 #   packaging/steam/content.sh <package>...
 #
-# Each package is one platform's, as its packaging script left it: artifacts/macos/Cubicolor.app, or the Windows
-# folder artifacts/windows/Cubicolor. The platforms are built on different machines, so a Windows folder can be
+# Each package is one platform's, as its packaging script left it: artifacts/macos/Cubicolor.app, the Windows folder
+# artifacts/windows/Cubicolor, or the Linux folder artifacts/linux/Cubicolor. The platforms are built on different machines, so a Windows folder can be
 # copied to the Mac (or the other way round) and both given here. A Steam library is checked by running the game only
 # on its own system.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 content="$root/artifacts/steam/content"
-[ $# -gt 0 ] || { echo "usage: $0 <Cubicolor.app | Windows folder>..." >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: $0 <Cubicolor.app | Windows folder | Linux folder>..." >&2; exit 2; }
 
 case "$(uname -s)" in
     Darwin) system=macos ;;
@@ -29,8 +29,11 @@ for package in "$@"; do
     elif [ -f "$package/cubicolor.win64.exe" ]; then
         platform=windows library="$package/steam_api64.dll" game="$package/cubicolor.win64.exe"
         target="$content/windows"
+    elif [ -f "$package/Cubicolor" ] && [ -d "$package/assets" ]; then
+        platform=linux library="$package/libsteam_api.so" game="$package/Cubicolor"
+        target="$content/linux"
     else
-        echo "$package is neither a Cubicolor.app nor a Windows folder with cubicolor.win64.exe" >&2
+        echo "$package is neither a Cubicolor.app, a Windows folder with cubicolor.win64.exe nor a Linux folder with Cubicolor" >&2
         exit 1
     fi
     if [ ! -f "$library" ]; then
