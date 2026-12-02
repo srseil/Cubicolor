@@ -18,6 +18,7 @@ internal sealed unsafe partial class FreeTypeFont : IFontFace
     private static IntPtr _library;
 
     private IntPtr _face, _hbFont;
+    private byte* _fontData;   // the file as HarfBuzz reads it, freed after its font
     private readonly float _scale;   // pixels per design unit
 
     public float Ascent { get; }
@@ -45,9 +46,12 @@ internal sealed unsafe partial class FreeTypeFont : IFontFace
         Descent = -BinaryPrimitives.ReadInt16BigEndian(hhea.AsSpan(6)) * _scale;
         LineGap = BinaryPrimitives.ReadInt16BigEndian(hhea.AsSpan(8)) * _scale;
 
-        // HarfBuzz reads the same file on its own, at design units, so pairs are measured unhinted.
-        IntPtr blob = hb_blob_create_from_file_or_fail(path);
-        if (blob == IntPtr.Zero) throw new InvalidOperationException($"HarfBuzz couldn't read '{path}'");
+        // HarfBuzz reads the same file on its own, at design units, so pairs are measured unhinted. The bytes are read
+        // here rather than by hb_blob_create_from_file, which an older HarfBuzz (the Steam runtime's) doesn't have.
+        byte[] bytes = System.IO.File.ReadAllBytes(path);
+        _fontData = (byte*) NativeMemory.Alloc((nuint) bytes.Length);
+        bytes.CopyTo(new Span<byte>(_fontData, bytes.Length));
+        IntPtr blob = hb_blob_create(_fontData, (uint) bytes.Length, 1 /* HB_MEMORY_MODE_READONLY */, null, null);
         IntPtr hbFace = hb_face_create(blob, 0);
         _hbFont = hb_font_create(hbFace);
         hb_face_destroy(hbFace);
@@ -163,8 +167,10 @@ internal sealed unsafe partial class FreeTypeFont : IFontFace
     public void Dispose()
     {
         if (_hbFont != IntPtr.Zero) hb_font_destroy(_hbFont);
+        if (_fontData != null) NativeMemory.Free(_fontData);
         if (_face != IntPtr.Zero) FT_Done_Face(_face);
         (_hbFont, _face) = (IntPtr.Zero, IntPtr.Zero);
+        _fontData = null;
     }
 
     private static void Check(int error, string what)
@@ -214,7 +220,7 @@ internal sealed unsafe partial class FreeTypeFont : IFontFace
     [LibraryImport(FreeType)] private static partial int FT_Get_Advance(IntPtr face, uint glyph, int flags, nint* advance);
     [LibraryImport(FreeType)] private static partial int FT_Load_Glyph(IntPtr face, uint glyph, int flags);
 
-    [LibraryImport(HarfBuzz, StringMarshalling = StringMarshalling.Utf8)] private static partial IntPtr hb_blob_create_from_file_or_fail(string path);
+    [LibraryImport(HarfBuzz)] private static partial IntPtr hb_blob_create(byte* data, uint length, int mode, void* user, void* destroy);
     [LibraryImport(HarfBuzz)] private static partial void hb_blob_destroy(IntPtr blob);
     [LibraryImport(HarfBuzz)] private static partial IntPtr hb_face_create(IntPtr blob, uint index);
     [LibraryImport(HarfBuzz)] private static partial void hb_face_destroy(IntPtr face);
