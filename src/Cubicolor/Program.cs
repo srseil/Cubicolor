@@ -10,8 +10,10 @@ using Cubicolor.Audio;
 using Cubicolor.Game;
 using Cubicolor.Platform;
 using Cubicolor.Platform.D3D11;
+using Cubicolor.Platform.Linux;
 using Cubicolor.Platform.Mac;
 using Cubicolor.Platform.Metal;
+using Cubicolor.Platform.Vulkan;
 using Cubicolor.Platform.Windows;
 using Cubicolor.Render;
 using Cubicolor.Simulation.Input;
@@ -55,9 +57,13 @@ internal static class Program
     private sealed record Host(SaveLocations.Platform Saves, Func<Func<(int Width, int Height)>, IRenderer> Offscreen, IFontLoader Fonts,
                                Func<string, float, GlyphInk?>? Symbols, Func<Key, string> KeyName, Func<Key, string?> KeySymbol);
 
+    // Linux has no symbol font every desktop ships, so its controls screen names keys and buttons in text.
     private static readonly Host Native = OperatingSystem.IsWindows()
         ? new(SaveLocations.Platform.Windows, size => new D3D11Renderer(IntPtr.Zero, size, vsync: false), new DirectWriteFontLoader(),
             SegoeSymbols.Rasterize, ScanCodes.Name, SegoeSymbols.For)
+        : OperatingSystem.IsLinux()
+        ? new(SaveLocations.Platform.Linux, size => new VulkanRenderer(IntPtr.Zero, 0, size, vsync: false), new FreeTypeFontLoader(),
+            null, LinuxKeys.Name, _ => null)
         : new(SaveLocations.Platform.MacOS, size => new MetalRenderer(IntPtr.Zero, size, vsync: false), new CoreTextFontLoader(),
             SymbolImages.Rasterize, KeyCodes.Name, KeyCodes.Symbol);
 
@@ -323,6 +329,7 @@ internal static class Program
 
     private static int RunWindowed(SaveStore saves, string assets, string? scriptText, string? level, double timeout, bool perf, Language? language)
     {
+        if (OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("No window on Linux yet: run with --headless");
         Settings settings = saves.Settings;
         var (w, h) = settings.WindowSize ?? (1280, 720);
         using Desktop desktop = OperatingSystem.IsWindows() ? Desktop.Windows(w, h, assets, settings.VSync) : Desktop.Mac(w, h, assets, settings.VSync);
