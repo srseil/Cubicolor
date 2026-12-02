@@ -65,6 +65,67 @@ public static class Png
         WriteChunk(file, "IEND", ReadOnlySpan<byte>.Empty);
     }
 
+    // Decode an 8-bit RGBA, non-interlaced PNG (what Write and the art tools make, such as assets/icon.png) into
+    // tightly packed RGBA rows, row 0 at the top. Anything else is refused.
+    public static (byte[] Pixels, int Width, int Height) Read(string path)
+    {
+        byte[] file = File.ReadAllBytes(path);
+        if (file.Length < 8 || !file.AsSpan(0, 8).SequenceEqual(Signature)) throw new InvalidDataException($"{path} is not a PNG");
+        int width = 0, height = 0;
+        using var idat = new MemoryStream();
+        for (int at = 8; at + 8 <= file.Length;)
+        {
+            int length = (int) ReadBigEndian(file.AsSpan(at));
+            string type = System.Text.Encoding.ASCII.GetString(file, at + 4, 4);
+            ReadOnlySpan<byte> data = file.AsSpan(at + 8, length);
+            if (type == "IHDR")
+            {
+                (width, height) = ((int) ReadBigEndian(data), (int) ReadBigEndian(data[4..]));
+                if (data[8] != 8 || data[9] != 6 || data[12] != 0)
+                    throw new InvalidDataException($"{path}: only 8-bit RGBA without interlacing is read");
+            }
+            else if (type == "IDAT") idat.Write(data);
+            else if (type == "IEND") break;
+            at += 12 + length;
+        }
+        int stride = width * 4;
+        var raw = new byte[height * (stride + 1)];
+        idat.Position = 0;
+        using (var zlib = new ZLibStream(idat, CompressionMode.Decompress)) zlib.ReadExactly(raw);
+
+        var pixels = new byte[height * stride];
+        for (int y = 0; y < height; y++)
+        {
+            byte filter = raw[y * (stride + 1)];
+            ReadOnlySpan<byte> line = raw.AsSpan(y * (stride + 1) + 1, stride);
+            Span<byte> row = pixels.AsSpan(y * stride, stride);
+            ReadOnlySpan<byte> up = y > 0 ? pixels.AsSpan((y - 1) * stride, stride) : new byte[stride];
+            for (int i = 0; i < stride; i++)
+            {
+                int a = i >= 4 ? row[i - 4] : 0, b = up[i], c = i >= 4 ? up[i - 4] : 0;
+                row[i] = (byte) (line[i] + filter switch
+                {
+                    0 => 0,
+                    1 => a,
+                    2 => b,
+                    3 => (a + b) / 2,
+                    4 => Paeth(a, b, c),
+                    _ => throw new InvalidDataException($"{path}: filter {filter}"),
+                });
+            }
+        }
+        return (pixels, width, height);
+
+        static int Paeth(int a, int b, int c)
+        {
+            int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+            return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+        }
+    }
+
+    private static uint ReadBigEndian(ReadOnlySpan<byte> source) =>
+        (uint) source[0] << 24 | (uint) source[1] << 16 | (uint) source[2] << 8 | source[3];
+
     // Write one PNG chunk: length, 4-char type, data, then a CRC-32 over type + data (all big-endian).
     private static void WriteChunk(Stream stream, string type, ReadOnlySpan<byte> data)
     {

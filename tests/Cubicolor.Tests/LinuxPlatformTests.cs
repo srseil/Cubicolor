@@ -5,6 +5,8 @@ using System.Runtime.CompilerServices;
 using Cubicolor.Platform.Linux;
 using Cubicolor.Platform.Vulkan;
 using Cubicolor.Render;
+using Cubicolor.Simulation.Input;
+using Cubicolor.Utilities;
 using Xunit;
 
 namespace Cubicolor.Tests;
@@ -141,5 +143,71 @@ public sealed class LinuxPlatformTests
         pixels = renderer.ReadPixels();
         int corner = (2 * 64 + 2) * 4;
         Assert.Equal(new byte[] { 255, 255, 255, 255 }, pixels[corner..(corner + 4)]);
+    }
+
+    // The swap chain's path (create, resize, copy, present) on a window that is never mapped, so nothing shows.
+    [Fact]
+    public void Vulkan_presents_to_a_window()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("DISPLAY") != null, "Linux with an X11 display only");
+        using var window = new X11Window(200, 100, "Cubicolor test", null, show: false);
+        (int Width, int Height) size = (120, 80);
+        using (var renderer = new VulkanRenderer(window.Display, window.Handle, () => size, vsync: false))
+        {
+            var scene = new Scene { Background = new Vector4(0, 1, 0, 1) };
+            Assert.True(renderer.Draw(scene, [], []));
+            size = (90, 60);
+            Assert.True(renderer.Draw(scene, [], []));
+            Assert.Equal(new byte[] { 0, 255, 0, 255 }, renderer.ReadPixels()[..4]);
+        }
+        using (var renderer = new VulkanRenderer(window.Display, window.Handle, () => size, vsync: true))
+            Assert.True(renderer.Draw(new Scene(), [], []));
+    }
+
+    [Fact]
+    public void Every_key_with_an_evdev_code_maps_back_to_itself()
+    {
+        foreach (Key key in Enum.GetValues<Key>())
+            if (LinuxKeys.ToKeycode(key) is int keycode)
+                Assert.Equal(key, LinuxKeys.FromKeycode(keycode));
+        Assert.Equal(Key.Up, LinuxKeys.FromKeycode(103 + 8));
+        Assert.Equal(Key.A, LinuxKeys.FromKeycode(30 + 8));
+        Assert.Equal(Key.Unknown, LinuxKeys.FromKeycode(3));
+        Assert.Equal("Up", LinuxKeys.Name(Key.Up));
+    }
+
+    [Fact]
+    public void The_languages_come_from_language_then_the_locale()
+    {
+        string[] Of(params (string Name, string Value)[] env) =>
+            LinuxDesktop.PreferredLanguages(name => Array.Find(env, e => e.Name == name).Value);
+
+        Assert.Equal(["de_DE", "en_US"], Of(("LANGUAGE", "de_DE:en_US"), ("LANG", "en_US.UTF-8")));
+        Assert.Equal(["fr_FR"], Of(("LC_ALL", "fr_FR.UTF-8@euro"), ("LANG", "de_DE.UTF-8")));
+        Assert.Equal(["pt_BR"], Of(("LC_MESSAGES", "pt_BR.UTF-8"), ("LANG", "C")));
+        Assert.Empty(Of(("LANGUAGE", "de"), ("LANG", "C")));
+        Assert.Empty(Of());
+    }
+
+    [Fact]
+    public void A_png_reads_back_what_was_written()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"cubicolor-{Guid.NewGuid():N}.png");
+        var pixels = new byte[5 * 3 * 4];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = (byte) (i * 7);
+        try
+        {
+            Png.Write(path, pixels, 5, 3, bgra: false);
+            var (read, width, height) = Png.Read(path);
+            Assert.Equal((5, 3), (width, height));
+            Assert.Equal(pixels, read);
+            // The game's icon, which the window shows.
+            var (icon, iconWidth, _) = Png.Read(Repo.Assets("icon.png"));
+            Assert.Equal(iconWidth * iconWidth * 4, icon.Length);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 }

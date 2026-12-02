@@ -329,10 +329,11 @@ internal static class Program
 
     private static int RunWindowed(SaveStore saves, string assets, string? scriptText, string? level, double timeout, bool perf, Language? language)
     {
-        if (OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("No window on Linux yet: run with --headless");
         Settings settings = saves.Settings;
         var (w, h) = settings.WindowSize ?? (1280, 720);
-        using Desktop desktop = OperatingSystem.IsWindows() ? Desktop.Windows(w, h, assets, settings.VSync) : Desktop.Mac(w, h, assets, settings.VSync);
+        using Desktop desktop = OperatingSystem.IsWindows() ? Desktop.Windows(w, h, assets, settings.VSync)
+            : OperatingSystem.IsLinux() ? Desktop.Linux(w, h, assets, settings.VSync)
+            : Desktop.Mac(w, h, assets, settings.VSync);
         IWindow window = desktop.Window;
         IRenderer renderer = desktop.Renderer;
         ScriptedInput? scripted = scriptText != null ? new ScriptedInput(desktop.Input.Poll) : null;
@@ -441,6 +442,14 @@ internal static class Program
             Func<(int, int)> size = () => (window.PixelWidth, window.PixelHeight);
             var renderer = new D3D11Renderer(window.Handle, size, vsync);
             return new Desktop(window, size, new WindowsInput(window), renderer, WasapiOutput.Start, Win32.PreferredLanguages, Win32.OpenUrl);
+        }
+
+        public static Desktop Linux(int width, int height, string assets, bool vsync)
+        {
+            var window = new X11Window(width, height, "Cubicolor", Path.Combine(assets, "icon.png"));
+            Func<(int, int)> size = () => (window.PixelWidth, window.PixelHeight);
+            var renderer = new VulkanRenderer(window.Display, window.Handle, size, vsync);
+            return new Desktop(window, size, new LinuxInput(window, null), renderer, _ => null, LinuxDesktop.PreferredLanguages, LinuxDesktop.OpenUrl);
         }
 
         public void Dispose()
