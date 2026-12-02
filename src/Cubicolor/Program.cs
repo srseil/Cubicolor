@@ -449,7 +449,7 @@ internal static class Program
             var window = new X11Window(width, height, "Cubicolor", Path.Combine(assets, "icon.png"));
             Func<(int, int)> size = () => (window.PixelWidth, window.PixelHeight);
             var renderer = new VulkanRenderer(window.Display, window.Handle, size, vsync);
-            return new Desktop(window, size, new LinuxInput(window, null), renderer, _ => null, LinuxDesktop.PreferredLanguages, LinuxDesktop.OpenUrl);
+            return new Desktop(window, size, new LinuxInput(window, null), renderer, AlsaOutput.Start, LinuxDesktop.PreferredLanguages, LinuxDesktop.OpenUrl);
         }
 
         public void Dispose()

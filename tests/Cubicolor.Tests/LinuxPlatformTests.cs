@@ -210,4 +210,16 @@ public sealed class LinuxPlatformTests
             File.Delete(path);
         }
     }
+
+    // Plays (silence: the mixer has nothing to play) through the default device, when there is one.
+    [Fact]
+    public void ALSA_takes_sound_from_the_mixer()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Linux only");
+        var mixer = new Audio.Mixer();
+        using AlsaOutput? output = AlsaOutput.Start(mixer);
+        Assert.SkipWhen(output == null, "No sound device");
+        System.Threading.Thread.Sleep(200);
+        output.Watch();
+    }
 }
