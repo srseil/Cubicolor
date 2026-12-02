@@ -19,8 +19,8 @@ when something is decided. Its §2 (old saves) is the one hard requirement: neve
   - `Render/`: the backend-neutral renderer interface, procedural meshes (`RoundedBox`), text, overlay.
   - `Audio/`: mixer, the Ogg Vorbis decoder (`Vorbis`, `Ogg`, `Mdct`), the synthesized sound effects (`Synth`).
   - `Platform/`: `Mac/` (AppKit, Core Text, Core Audio, GameController), `Metal/`, `Windows/` (Win32,
-    DirectWrite, WASAPI, XInput, COM through vtable slots in `Com.cs`), `D3D11/`, `Linux/` (FreeType and HarfBuzz,
-    evdev key codes; the X11 window, ALSA and controllers still to come), `Vulkan/`, `Steam.cs`. `Program` picks the platform (`Host` for every run, `Desktop` for a window).
+    DirectWrite, WASAPI, XInput, COM through vtable slots in `Com.cs`), `D3D11/`, `Linux/` (X11, FreeType and
+    HarfBuzz, ALSA, evdev), `Vulkan/`, `Steam.cs`. `Program` picks the platform (`Host` for every run, `Desktop` for a window).
   - `Shaders/`: per-backend shader source (`.metal`, `.hlsl`, `.glsl`). Metal and HLSL are embedded and compiled at
     load; the GLSL is compiled to SPIR-V by `glslc` when building on Linux, and the SPIR-V embedded. A change to one
     backend's shader needs the same change in the others'.
@@ -40,6 +40,8 @@ when something is decided. Its §2 (old saves) is the one hard requirement: neve
   release.
 - `packaging/windows/package.sh` (Git Bash): `cubicolor.win64.exe` (NativeAOT, x64) with `assets/` beside it. Needs
   Visual Studio's Build Tools with the C++ workload for the linker. `Cubicolor.ico` there comes from `--art`.
+- `packaging/linux/package.sh`: `Cubicolor` (NativeAOT, x64) with `assets/` beside it. Needs `clang` and `zlib1g-dev`;
+  the executable needs the glibc it was built against, or newer.
 
 ## Build, test, run
 

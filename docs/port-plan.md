@@ -390,6 +390,18 @@ macOS-only and moves on its own.
 16. **No symbol font on Linux** (decided 2026-12-02): no icon font is on every desktop, so the controls screen names
     keys and controller buttons in text, as Windows would without Segoe's icons. Key labels come from the X server's
     layout once there is a window; headless runs name them as a US keyboard prints them.
+17. **Linux: X11, ALSA, evdev, built on the laptop** (2026-12-02).
+    - The window is X11 (XWayland under Wayland); the scale is `Xft.dpi` over 96, as GTK and Qt read it. Fullscreen is
+      the window manager's (`_NET_WM_STATE_FULLSCREEN`); nothing changes the display mode.
+    - Sound goes to ALSA's `default`, which desktops route to PipeWire or PulseAudio, so the output follows the device
+      the desktop chooses.
+    - Controllers through evdev: a device with the south face button and a left stick. The Xbox driver and Steam's
+      virtual pad report X and Y swapped against the kernel's position names; PlayStation and Nintendo pads follow
+      them. Steam Input's real pads are left out as `SDL_GAMECONTROLLER_IGNORE_DEVICES` names them.
+    - **Open: the oldest glibc.** NativeAOT links against the build machine's glibc: built on Ubuntu 26.04 the game
+      needs glibc 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 and newer), which Steam's default for a native
+      game (the system's own libraries) meets. Steam Linux Runtime 3.0 (glibc 2.31) does not; building in an older
+      container (the Steam Runtime's SDK image, through podman) would lower it, if it is wanted.
 
 ## 10. Where it stands
 
@@ -428,5 +440,9 @@ macOS-only and moves on its own.
   signing (Smart App Control, deferred).
 - 2026-12-02: **Linux headless, on Vulkan.** .NET 11 from `dotnetup` on Stefan's laptop (Ubuntu 26.04). FreeType and
   HarfBuzz for glyphs (§9.14), the Vulkan renderer with GLSL compiled by `glslc` (§9.15). The menus, levels, CJK text
-  and the controls screen render as on the other two; the headless `--playthrough` passes. Open: the X11 window and
-  input, ALSA, evdev controllers, packaging, the Steam library check and the migration test.
+  and the controls screen render as on the other two; the headless `--playthrough` passes.
+- 2026-12-02: **Linux complete as far as it can be checked headless** (§9.17): the X11 window with keyboard and mouse,
+  ALSA, evdev controllers, Steam's overlay presented to again, `packaging/linux/package.sh` (NativeAOT, 8.7 MB). The
+  packaged executable passes the headless `--playthrough`; the swap chain is tested on a window that is never shown.
+  Not yet checked by a person: the game in a window (input, fullscreen, HiDPI, sound, a controller). Open: the
+  Steamworks SDK on the laptop for `--check-steam`, the migration test, the oldest glibc (§9.17).

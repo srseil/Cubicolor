@@ -76,6 +76,19 @@ packaging/windows/package.sh
 packaging/steam/content.sh artifacts/macos/Cubicolor.app artifacts/windows/Cubicolor
 ```
 
+Linux is packaged on the laptop too (Ubuntu), with the SDK in `packaging/steam/sdk`, and its folder
+(`artifacts/linux/Cubicolor`: `Cubicolor`, `libsteam_api.so`, `assets`) laid out with the others in the same way. The
+Linux depot (`depot_454195_linux.vdf`) joins `app_454190.vdf` once that port has been played and checked.
+
+```bash
+packaging/linux/package.sh
+packaging/steam/content.sh artifacts/macos/Cubicolor.app artifacts/windows/Cubicolor artifacts/linux/Cubicolor
+```
+
+The Linux executable needs the glibc it was built against, or newer (`package.sh` prints which; 2.34 from Ubuntu
+26.04). Steam runs a native game on the system's own libraries unless Steamworks sets it to a Steam Linux Runtime
+container, so the game's "Linux runtime" stays the default (`docs/port-plan.md` §9.17).
+
 Then, in `packaging/steam`, with the SDK's `steamcmd`, which needs `chmod +x` once for it and `steamcmd.sh` (it asks for
 the password and the Steam Guard code):
 
