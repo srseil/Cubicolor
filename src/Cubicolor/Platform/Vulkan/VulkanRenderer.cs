@@ -747,6 +747,36 @@ internal sealed unsafe class VulkanRenderer : IRenderer
         return true;
     }
 
+    // The resolved frame stays as it was drawn: copied into the next swap chain image and presented again, it shows the
+    // same picture, under whatever Steam's overlay draws on a present.
+    public bool ShowAgain()
+    {
+        if (_surface == 0 || !_drawn) return false;
+        ref Frame frame = ref _frames[_frameIndex];
+        ulong fence = frame.Fence;
+        Check(vkWaitForFences(_device, 1, &fence, 1, ulong.MaxValue), "vkWaitForFences");
+        if (!AcquireSwapImage(Width, Height, frame.Acquired, out uint imageIndex)) return false;
+        Check(vkResetFences(_device, 1, &fence), "vkResetFences");
+        IntPtr commands = frame.Commands;
+        Check(vkResetCommandBuffer(commands, 0), "vkResetCommandBuffer");
+        var begin = new CommandBufferBeginInfo { SType = StCommandBufferBeginInfo, Flags = 0x1 /* ONE_TIME_SUBMIT */ };
+        Check(vkBeginCommandBuffer(commands, &begin), "vkBeginCommandBuffer");
+        CopyToSwapImage(commands, imageIndex, Width, Height);
+        Check(vkEndCommandBuffer(commands), "vkEndCommandBuffer");
+        var commandInfo = new CommandBufferSubmitInfo { SType = StCommandBufferSubmitInfo, CommandBuffer = commands };
+        var wait = new SemaphoreSubmitInfo { SType = StSemaphoreSubmitInfo, Semaphore = frame.Acquired, StageMask = PipelineAllTransfer };
+        var signal = new SemaphoreSubmitInfo { SType = StSemaphoreSubmitInfo, Semaphore = _presentSemaphores[imageIndex], StageMask = PipelineAllCommands };
+        var submit = new SubmitInfo2
+        {
+            SType = StSubmitInfo2, CommandBufferInfoCount = 1, CommandBufferInfos = &commandInfo,
+            WaitSemaphoreInfoCount = 1, WaitSemaphoreInfos = &wait, SignalSemaphoreInfoCount = 1, SignalSemaphoreInfos = &signal,
+        };
+        Check(vkQueueSubmit2(_queue, 1, &submit, fence), "vkQueueSubmit2");
+        Present(imageIndex);
+        _frameIndex = (_frameIndex + 1) % FramesInFlight;
+        return true;
+    }
+
     private void DrawOverlay(IntPtr commands, ulong vertices, int first, int count, int width, int height)
     {
         vkCmdBindPipeline(commands, BindGraphics, _overlay);

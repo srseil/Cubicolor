@@ -146,7 +146,7 @@ public sealed class LinuxPlatformTests
         Assert.Equal(new byte[] { 255, 255, 255, 255 }, pixels[corner..(corner + 4)]);
     }
 
-    // The swap chain's path (create, resize, copy, present) on a window that is never mapped, so nothing shows.
+    // The swap chain's path (create, resize, copy, present, show again) on a window that is never mapped, so nothing shows.
     [Fact]
     public void Vulkan_presents_to_a_window()
     {
@@ -156,10 +156,13 @@ public sealed class LinuxPlatformTests
         using (var renderer = new VulkanRenderer(window.Display, window.Handle, () => size, vsync: false))
         {
             var scene = new Scene { Background = new Vector4(0, 1, 0, 1) };
+            Assert.False(renderer.ShowAgain());
             Assert.True(renderer.Draw(scene, [], []));
             size = (90, 60);
             Assert.True(renderer.Draw(scene, [], []));
             Assert.Equal(new byte[] { 0, 255, 0, 255 }, renderer.ReadPixels()[..4]);
+            Assert.True(renderer.ShowAgain());
+            Assert.True(renderer.ShowAgain());
         }
         using (var renderer = new VulkanRenderer(window.Display, window.Handle, () => size, vsync: true))
             Assert.True(renderer.Draw(new Scene(), [], []));

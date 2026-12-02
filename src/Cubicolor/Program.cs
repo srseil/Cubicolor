@@ -350,8 +350,8 @@ internal static class Program
         context.ApplyDisplay = s => window.SetFullscreen(s.Fullscreen);
         context.OpenUrl = desktop.OpenUrl;
         if (settings.Fullscreen) window.SetFullscreen(true);
-        // Steam's overlay on Windows draws when a frame is presented, so a still picture is presented again for it.
-        bool overlay = OperatingSystem.IsWindows() && Win32.SteamOverlayLoaded();
+        // Steam's overlay on Windows and Linux draws when a frame is presented, so a still picture is presented again for it.
+        bool overlay = OperatingSystem.IsWindows() ? Win32.SteamOverlayLoaded() : OperatingSystem.IsLinux() && LinuxDesktop.SteamOverlayLoaded();
         if (overlay) Log.Info("Steam overlay: loaded, a still picture is shown again each frame");
         var frame = new Frame(context, FirstScreen(context, level)) { SkipUnchanged = true, ShowUnchangedAgain = overlay };
 

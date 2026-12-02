@@ -32,6 +32,10 @@ internal static class LinuxDesktop
 
     public static string[] PreferredLanguages() => PreferredLanguages(Environment.GetEnvironmentVariable);
 
+    // Whether Steam put its overlay into the game, as it does when it starts the game with the overlay on: it preloads
+    // its renderer into every process it starts.
+    public static bool SteamOverlayLoaded() => Environment.GetEnvironmentVariable("LD_PRELOAD")?.Contains("gameoverlayrenderer.so") == true;
+
     // The web browser through xdg-open, which every desktop has (in the Steam Runtime, Steam's own stand-in).
     public static void OpenUrl(string url)
     {
