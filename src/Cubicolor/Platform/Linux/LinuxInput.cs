@@ -9,10 +9,10 @@ namespace Cubicolor.Platform.Linux;
 // The live input on Linux: each Poll() pumps the window's events, sees every key, button and pointer event on the way
 // through, and snapshots keys and buttons so edge queries (just pressed) work. Everything reads up again when the
 // window loses focus, so a key released while another window had it does not stick. Controllers come from evdev.
-internal sealed unsafe class LinuxInput : IInput
+internal sealed unsafe class LinuxInput : IInput, IDisposable
 {
     private readonly X11Window _window;
-    private readonly Func<GamepadState>? _pads;
+    private readonly EvdevPads? _pads;
 
     private readonly bool[] _held = new bool[256];
     private bool[] _current = new bool[256];
@@ -29,7 +29,7 @@ internal sealed unsafe class LinuxInput : IInput
     private bool _focused;
     private GamepadState _gamepad;
 
-    public LinuxInput(X11Window window, Func<GamepadState>? pads)
+    public LinuxInput(X11Window window, EvdevPads? pads)
     {
         _window = window;
         _pads = pads;
@@ -59,9 +59,11 @@ internal sealed unsafe class LinuxInput : IInput
         Array.Copy(_held, _current, _held.Length);
         _buttons = _buttonsHeld;
         // A controller moves the game only while it has the focus, as on macOS and Windows.
-        GamepadState pad = _pads?.Invoke() ?? GamepadState.None;
+        GamepadState pad = _pads?.Read() ?? GamepadState.None;
         _gamepad = focused ? pad : GamepadState.None with { Connected = pad.Connected };
     }
+
+    public void Dispose() => _pads?.Dispose();
 
     private void LetGo()
     {

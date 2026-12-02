@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Cubicolor.Platform;
 using Cubicolor.Platform.Linux;
 using Cubicolor.Platform.Vulkan;
 using Cubicolor.Render;
@@ -221,5 +222,22 @@ public sealed class LinuxPlatformTests
         Assert.SkipWhen(output == null, "No sound device");
         System.Threading.Thread.Sleep(200);
         output.Watch();
+    }
+
+    [Fact]
+    public void Steam_inputs_stand_ins_are_parsed()
+    {
+        Assert.Equal([(0x045e, 0x028e), (0x054c, 0x0ce6)], EvdevPads.IgnoredDevices("0x045e/0x028e, 0x054c/0x0CE6,junk"));
+        Assert.Empty(EvdevPads.IgnoredDevices(null));
+    }
+
+    // Looks at every input device there is, reading none as a pad that isn't one.
+    [Fact]
+    public void Evdev_reads_whatever_pads_there_are()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Linux only");
+        using var pads = new EvdevPads();
+        GamepadState state = pads.Read();
+        Assert.Equal(GamepadButtons.None, state.Pressed);
     }
 }
