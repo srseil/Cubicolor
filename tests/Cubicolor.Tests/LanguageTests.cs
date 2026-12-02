@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using Cubicolor.Game;
+using Cubicolor.Platform.Linux;
 using Cubicolor.Platform.Mac;
 using Cubicolor.Platform.Windows;
 using Cubicolor.Render;
@@ -87,7 +88,8 @@ public sealed class LanguageTests
     {
         string fonts = Repo.Assets("fonts");
         // The platform's own text system decides which characters a font has.
-        IFontLoader loader = OperatingSystem.IsWindows() ? new DirectWriteFontLoader() : new CoreTextFontLoader();
+        IFontLoader loader = OperatingSystem.IsWindows() ? new DirectWriteFontLoader()
+            : OperatingSystem.IsLinux() ? new FreeTypeFontLoader() : new CoreTextFontLoader();
         using IFontFace vollkorn = loader.Open(Path.Combine(fonts, "Vollkorn-Regular.ttf"), 24);
         foreach (Language language in Enum.GetValues<Language>())
         {
