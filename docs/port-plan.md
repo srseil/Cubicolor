@@ -373,6 +373,23 @@ macOS-only and moves on its own.
 13. **.NET 11** (decided 2026-11-23, Stefan): from .NET 10 LTS to .NET 11, a Standard Term Support release (two
     years, to November 2028; .NET 10 had three). SDKs come from `dotnetup`, Microsoft's toolchain manager, on every
     machine that builds the game.
+14. **Kerning on Linux through HarfBuzz** (decided 2026-12-02). FreeType reads only the old `kern` table, and
+    Vollkorn keeps its kerning in GPOS, so a pair is measured by HarfBuzz's shaping of it (`libharfbuzz.so.0`), as
+    Core Text's `CTLine` and DirectWrite's layout measure one. Like FreeType, it is on every desktop Linux and in the
+    Steam Linux Runtime. Metrics are the hhea table's and advances unhinted, as on the other two.
+15. **Vulkan 1.3, GLSL compiled at build time** (decided 2026-12-02, Stefan chose hand-written GLSL over compiling the
+    HLSL to SPIR-V). `Shaders/Scene.glsl` and `Overlay.glsl` hold both stages, each compiled by `glslc` with
+    `VERTEX_SHADER` or `FRAGMENT_SHADER` defined, on Linux builds only (`Cubicolor.csproj`); the SPIR-V is embedded.
+    `glslc` comes from the distribution (`apt install glslc`) rather than the whole Vulkan SDK.
+    - Vulkan 1.3 core: dynamic rendering (no render pass objects) and synchronization2. Every Mesa driver of the last
+      years, NVIDIA's, the Steam Deck's and lavapipe (the software fallback, as WARP is on Windows) have it.
+    - Each draw's constants are pushed (144 bytes; desktop drivers allow 256), the frame's in a uniform buffer.
+    - Vulkan's clip space has y down; the viewport is flipped, so the matrices and shaders match Metal's and HLSL's.
+    - A discrete GPU is preferred over an integrated one. `VULKAN_DEBUG=1` turns on the validation layer
+      (`apt install vulkan-validationlayers`), as `MTL_DEBUG_LAYER` and `D3D11_DEBUG` do.
+16. **No symbol font on Linux** (decided 2026-12-02): no icon font is on every desktop, so the controls screen names
+    keys and controller buttons in text, as Windows would without Segoe's icons. Key labels come from the X server's
+    layout once there is a window; headless runs name them as a US keyboard prints them.
 
 ## 10. Where it stands
 
@@ -409,3 +426,7 @@ macOS-only and moves on its own.
   (`docs/steam.md`), uploaded from Windows (Steam merges a build with some depots into the branch's). Played in a window
   by Stefan: resizing, two monitors, an Xbox controller, Steam's overlay (after a fix), the NVIDIA GPU. Open: Linux, code
   signing (Smart App Control, deferred).
+- 2026-12-02: **Linux headless, on Vulkan.** .NET 11 from `dotnetup` on Stefan's laptop (Ubuntu 26.04). FreeType and
+  HarfBuzz for glyphs (§9.14), the Vulkan renderer with GLSL compiled by `glslc` (§9.15). The menus, levels, CJK text
+  and the controls screen render as on the other two; the headless `--playthrough` passes. Open: the X11 window and
+  input, ALSA, evdev controllers, packaging, the Steam library check and the migration test.
