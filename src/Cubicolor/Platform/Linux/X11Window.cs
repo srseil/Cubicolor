@@ -51,6 +51,9 @@ internal sealed unsafe class X11Window : IWindow
         int w = (int) MathF.Round(width * PixelDensity), h = (int) MathF.Round(height * PixelDensity);
         Handle = XCreateSimpleWindow(Display, root, 0, 0, (uint) w, (uint) h, 0, 0, XBlackPixel(Display, screen));
         if (Handle == 0) throw new InvalidOperationException("XCreateSimpleWindow failed");
+        // No background: X would fill the window with it at every step of a resize, before the frame for the new size is
+        // drawn, and the window would flicker black.
+        XSetWindowBackgroundPixmap(Display, Handle, 0 /* None */);
         (PixelWidth, PixelHeight) = (w, h);
         XSelectInput(Display, Handle, KeyPressMask | KeyReleaseMask | ButtonPressMask | ButtonReleaseMask | EnterWindowMask | LeaveWindowMask
                                       | PointerMotionMask | VisibilityChangeMask | StructureNotifyMask | FocusChangeMask);

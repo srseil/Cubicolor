@@ -69,6 +69,7 @@ internal static unsafe partial class X11
     [LibraryImport(Lib)] public static partial nuint XRootWindow(IntPtr display, int screen);
     [LibraryImport(Lib)] public static partial nuint XBlackPixel(IntPtr display, int screen);
     [LibraryImport(Lib)] public static partial nuint XCreateSimpleWindow(IntPtr display, nuint parent, int x, int y, uint width, uint height, uint borderWidth, nuint border, nuint background);
+    [LibraryImport(Lib)] public static partial int XSetWindowBackgroundPixmap(IntPtr display, nuint window, nuint pixmap);
     [LibraryImport(Lib)] public static partial int XDestroyWindow(IntPtr display, nuint window);
     [LibraryImport(Lib)] public static partial int XMapWindow(IntPtr display, nuint window);
     [LibraryImport(Lib)] public static partial int XSelectInput(IntPtr display, nuint window, nint mask);
