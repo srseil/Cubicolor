@@ -21,7 +21,9 @@ internal sealed class ScriptedInput(Action? pump = null) : IInput
 
     // The symbols a real run would show without a controller (the Xbox layout's), so screenshots match it.
     public IReadOnlyList<string> SymbolsFor(GamepadButtons button) =>
-        OperatingSystem.IsMacOS() ? Platform.Mac.GameControllers.SymbolsFor(button) : [];
+        OperatingSystem.IsMacOS() ? Platform.Mac.GameControllers.SymbolsFor(button)
+        : OperatingSystem.IsWindows() ? Platform.Windows.SegoeSymbols.For(button)
+        : OperatingSystem.IsLinux() ? Platform.Linux.PromptSymbols.For(button, Platform.Linux.PadFamily.Xbox) : [];
 
     // A controller plugged in for the script, pressed or not.
     public bool Connected { get; set; }

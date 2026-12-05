@@ -1,0 +1,14 @@
+// The Windows depot alone, uploaded from Windows. Set live on a branch, Steam merges it into the build already there,
+// whose other depots stay as they were (docs/steam.md). app_454190.vdf is the whole app, uploaded from the Mac.
+"AppBuild"
+{
+    "AppID" "454190"
+    "Desc" "Cubicolor 2.0, Windows only"
+    "Preview" "1"
+    "ContentRoot" "../../artifacts/steam/content"
+    "BuildOutput" "../../artifacts/steam/output"
+    "Depots"
+    {
+        "454192" "depot_454192_windows.vdf"
+    }
+}

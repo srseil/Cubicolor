@@ -1,0 +1,14 @@
+// The Linux depot alone, uploaded from Linux. Set live on a branch, Steam merges it into the build already there,
+// whose other depots stay as they were (docs/steam.md). app_454190.vdf is the whole app, uploaded from the Mac.
+"AppBuild"
+{
+    "AppID" "454190"
+    "Desc" "Cubicolor 2.0, Linux only"
+    "Preview" "1"
+    "ContentRoot" "../../artifacts/steam/content"
+    "BuildOutput" "../../artifacts/steam/output"
+    "Depots"
+    {
+        "454195" "depot_454195_linux.vdf"
+    }
+}

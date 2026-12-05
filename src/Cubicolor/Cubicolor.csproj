@@ -2,6 +2,11 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
+        <!-- On Windows a GUI program, so a start from Explorer or Steam opens no console; a run from a terminal
+             still prints there (Win32.AttachParentConsole). -->
+        <OutputType Condition="$([MSBuild]::IsOSPlatform('Windows'))">WinExe</OutputType>
+        <!-- The executable's icon in Explorer and the taskbar, rendered with the store art (Art.WindowsIcon). -->
+        <ApplicationIcon Condition="$([MSBuild]::IsOSPlatform('Windows'))">..\..\packaging\windows\Cubicolor.ico</ApplicationIcon>
         <RootNamespace>Cubicolor</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <IsAotCompatible>true</IsAotCompatible>
@@ -11,15 +16,44 @@
         <InternalsVisibleTo Include="Cubicolor.Tests" />
     </ItemGroup>
 
-    <!-- The shaders are compiled at load time by each platform's own compiler (Metal's newLibraryWithSource), so
-         they ship as source, embedded in the assembly. -->
+    <!-- The shaders are compiled at load time by each platform's own compiler (Metal's newLibraryWithSource,
+         Windows' D3DCompile), so they ship as source, embedded in the assembly. -->
     <ItemGroup>
-        <EmbeddedResource Include="Shaders\**\*" LogicalName="Shaders/%(Filename)%(Extension)" />
+        <EmbeddedResource Include="Shaders\**\*" Exclude="Shaders\**\*.glsl" LogicalName="Shaders/%(Filename)%(Extension)" />
     </ItemGroup>
 
-    <!-- The game's data: levels and fonts, beside the executable. -->
+    <!-- Vulkan takes SPIR-V, so on Linux the GLSL is compiled at build time, each file once per stage, by glslc
+         (`apt install glslc`, or the Vulkan SDK), and the SPIR-V embedded in its place. -->
+    <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+        <GlslShader Include="Shaders\**\*.glsl" />
+        <SpirvStage Include="@(GlslShader)" Stage="vert" Define="VERTEX_SHADER" />
+        <SpirvStage Include="@(GlslShader)" Stage="frag" Define="FRAGMENT_SHADER" />
+    </ItemGroup>
+
+    <Target Name="CompileSpirv" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Linux'))"
+            Inputs="@(GlslShader)" Outputs="@(GlslShader->'$(IntermediateOutputPath)spirv/%(Filename).vert.spv');@(GlslShader->'$(IntermediateOutputPath)spirv/%(Filename).frag.spv')">
+        <MakeDir Directories="$(IntermediateOutputPath)spirv" />
+        <Exec Command="glslc --version" StandardOutputImportance="low" ContinueOnError="true">
+            <Output TaskParameter="ExitCode" PropertyName="GlslcExit" />
+        </Exec>
+        <Error Condition="'$(GlslcExit)' != '0'" Text="glslc is needed to compile the Vulkan shaders: apt install glslc (or the Vulkan SDK)" />
+        <Exec Command="glslc -fshader-stage=%(SpirvStage.Stage) -D%(SpirvStage.Define) --target-env=vulkan1.3 -O -Werror -o &quot;$(IntermediateOutputPath)spirv/%(SpirvStage.Filename).%(SpirvStage.Stage).spv&quot; &quot;%(SpirvStage.FullPath)&quot;" />
+    </Target>
+
+    <Target Name="EmbedSpirv" AfterTargets="CompileSpirv" Condition="$([MSBuild]::IsOSPlatform('Linux'))">
+        <ItemGroup>
+            <Spirv Include="$(IntermediateOutputPath)spirv/*.spv" />
+            <EmbeddedResource Include="@(Spirv)" LogicalName="Shaders/%(Spirv.Filename)%(Spirv.Extension)" />
+        </ItemGroup>
+    </Target>
+
+    <!-- The game's data: levels and fonts, beside the executable. PromptFont draws only Linux's symbols (macOS and
+         Windows take theirs from the system), so it goes with Linux builds alone, as the SPIR-V does. -->
+    <PropertyGroup>
+        <LinuxOnlyAssets Condition="!$([MSBuild]::IsOSPlatform('Linux'))">..\..\assets\fonts\PromptFont*</LinuxOnlyAssets>
+    </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\assets\**\*" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\..\assets\**\*" Exclude="$(LinuxOnlyAssets)" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>

@@ -182,6 +182,56 @@ internal sealed unsafe class Steam : IAchievements, IDisposable
 
     private string Describe(Difficulty difficulty) => IsHeld(difficulty) switch { true => "held", false => "not held", null => "unknown" };
 
+    // `--achievement <difficulty> grant|clear`, for trying achievements on a real account: grant goes through Unlock,
+    // the game's own path; clear takes one away again. Steam uploads the change when the game exits (stats_log.txt in
+    // Steam's logs says so), so granting and clearing are two runs: in one, the change never leaves the computer.
+    // Outside Steam it needs the app id, which it sets for itself.
+    public static bool ChangeAchievement(Difficulty difficulty, bool grant)
+    {
+        if (Environment.GetEnvironmentVariable("SteamAppId") == null) Environment.SetEnvironmentVariable("SteamAppId", AppId.ToString());
+        using Steam? steam = Start();
+        if (steam == null)
+        {
+            Log.Error("Steam: not running, or the game not recognised");
+            return false;
+        }
+        // Newer SDKs fetch the stats on their own: wait until Steam knows the achievement.
+        if (!steam.Pump(() => steam.IsHeld(difficulty) != null, 10))
+        {
+            Log.Error($"Steam: doesn't know the achievement for {difficulty}");
+            return false;
+        }
+        if (grant) steam.Unlock(difficulty);
+        else
+        {
+            if (!NativeLibrary.TryGetExport(NativeLibrary.Load(Path.Combine(AppContext.BaseDirectory, LibraryName)),
+                    "SteamAPI_ISteamUserStats_ClearAchievement", out IntPtr clear))
+            {
+                Log.Error("Steam: the library has no ClearAchievement");
+                return false;
+            }
+            fixed (byte* name = Name(difficulty)) ((delegate* unmanaged<IntPtr, byte*, byte>) clear)(steam._stats, name);
+            steam._storeStats(steam._stats);
+        }
+        bool done = steam.Pump(() => steam.IsHeld(difficulty) == grant, 5);
+        Log.Info(done ? $"Steam: {difficulty} {(grant ? "granted" : "cleared")}; Steam uploads it as the game exits"
+                      : $"Steam: {difficulty} couldn't be {(grant ? "granted" : "cleared")}");
+        return done;
+    }
+
+    // Runs Steam's callbacks until `done` or `seconds` have passed; whether it was done.
+    private bool Pump(Func<bool> done, double seconds)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.Elapsed.TotalSeconds < seconds)
+        {
+            _runCallbacks();
+            if (done()) return true;
+            System.Threading.Thread.Sleep(50);
+        }
+        return done();
+    }
+
     private static byte[] Name(Difficulty difficulty) => System.Text.Encoding.ASCII.GetBytes($"COMPLETE_{difficulty.ToString().ToUpperInvariant()}\0");
 
     public void Dispose() => _shutdown();

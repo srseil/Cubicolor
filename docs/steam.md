@@ -15,8 +15,12 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   new macOS and Linux builds fit them as they are.
 - **Achievements** COMPLETE_NORMAL, COMPLETE_SMART and COMPLETE_GENIUS exist under exactly these names.
 - **The packaged game talks to Steam** (2026-11-22, started with `SteamAppId=454190` in the environment, on an
-  account that owns it): it is recognised, and reads the language and the three achievements. Setting an
-  achievement hasn't been tried.
+  account that owns it): it is recognised, and reads the language and the three achievements. Granting one
+  works (2026-11-30, Windows): `--achievement smart grant` went through the game's own unlock, the profile showed it,
+  and `--achievement smart clear` took it away again; the same on Linux (2026-12-05), where Steam showed the unlock
+  and the clearing run read it back as held. Snap Steam keeps its client under its own home, so from a terminal the
+  game runs with `HOME=~/snap/steam/common` as well as `SteamAppId=454190`. Steam uploads stats as the game exits, and defers a store that
+  comes within about a minute of the last (`stats_log.txt` in Steam's logs).
 - **Steam reports `english`** there. English is the only language Steamworks lists for the game, and Steam's answer
   comes before the system's, so the ten languages must be listed by the time the update goes out.
 - **Cloud:** quota 0, one rule (`savestates/*.xml`) with a macOS override.
@@ -32,8 +36,20 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   the player's, which the 2018 build doesn't flag. The new version's progress lies elsewhere and is safe, but whoever was
   updated and hasn't started the new version yet would lose everything. **So `default` is never rolled back to 2752730,
   and that build is never offered as a branch.** `packaging/steam/old_454190.vdf` is the same content with the files
-  flagged, for both. Tested on macOS: from the new version to this copy, Steam left both files alone. Windows and Linux
-  still need theirs.
+  flagged, for both. Tested on macOS and Windows: from the new version to this copy, Steam left the files alone.
+  Linux still needs its test.
+- **The update keeps the saves, on Windows** (2026-11-30): from the 2018 build with six levels solved and music and
+  sound at 60, switching to the beta left `progress.bin` and `project.godot` byte for byte as they were; the new version
+  started from Steam with the six levels and both volumes, and only read the files. Back on `legacy`, Steam left them
+  alone too, and the old version showed its six levels (it never read its settings back). The overlay needed a fix: it
+  draws when a frame is presented, and an idle menu presented none.
+- **The update keeps the saves, on Linux** (2026-12-05, Steam from Ubuntu's snap): from the 2016 build with three
+  levels solved and music and sound at 60, the new version on the beta started from Steam with the three levels and the
+  imported settings, and Steam's overlay opened over it. Going back to 2752730 reset both files, as on macOS; the
+  protected copy of the Linux depots (`old_454190_linux.vdf`, downloaded with Steam's console on Linux, which keeps the
+  executable flags) is for the way back: from the 2016 build with three levels and both volumes at 70, through the
+  beta, to `legacy`, Steam left both files as they were, and the old version showed its levels and volumes. Snap Steam starts the game in Steam Runtime 2 (soldier), whose container
+  takes the system's glibc when that is newer.
 - **Without a ticked box for 64-bit macOS, Steam doesn't install the game on a current macOS.** The one for Intel is
   ticked since 2026-11-22, which holds for the old version too (it runs under Rosetta).
 - **Steam starts the universal app as x86-64** on Apple silicon, under Rosetta, though Steam itself runs natively;
@@ -59,6 +75,42 @@ packaging/macos/package.sh
 packaging/steam/content.sh artifacts/macos/Cubicolor.app
 ```
 
+Windows is packaged on the laptop, in Git Bash, with the same SDK in `packaging/steam/sdk`; its folder
+(`artifacts/windows/Cubicolor`) is then copied beside the Mac's package and both are laid out together, since one app
+build uploads every depot it lists. The Windows depot is in `app_454190.vdf` since 2026-11-30, once that port was
+played and checked.
+
+```bash
+packaging/windows/package.sh
+packaging/steam/content.sh artifacts/macos/Cubicolor.app artifacts/windows/Cubicolor
+```
+
+Linux is packaged on the laptop too (Ubuntu), with the SDK in `packaging/steam/sdk`, and its folder
+(`artifacts/linux/Cubicolor`: `Cubicolor`, `libsteam_api.so`, `assets`) laid out with the others in the same way. The
+Linux depot (`depot_454195_linux.vdf`) is in `app_454190.vdf` since 2026-12-05, once that port was played and checked.
+
+```bash
+packaging/linux/package.sh
+packaging/steam/content.sh artifacts/macos/Cubicolor.app artifacts/windows/Cubicolor artifacts/linux/Cubicolor
+```
+
+For the beta test, the Linux depot alone (as Windows' went up from Windows), from `packaging/steam` with the SDK's Linux
+`steamcmd` (`chmod +x` once for `sdk/tools/ContentBuilder/builder_linux/steamcmd.sh` and the `linux32/steamcmd` beside
+it):
+
+```bash
+packaging/linux/package.sh
+packaging/steam/content.sh artifacts/linux/Cubicolor
+cd packaging/steam && sdk/tools/ContentBuilder/builder_linux/steamcmd.sh +login <account> +run_app_build "$PWD/app_454190_linux.vdf" +quit
+```
+
+Steam from Ubuntu's snap runs its games with `~/snap/steam/common` as their home, so their saves and log are in
+`~/snap/steam/common/.local/share/Cubicolor` rather than `~/.local/share/Cubicolor`.
+
+The Linux executable needs the glibc it was built against, or newer (`package.sh` prints which; 2.34 from Ubuntu
+26.04, the floor decided on: a build that needs more isn't uploaded). Steam runs a native game on the system's own libraries unless Steamworks sets it to a Steam Linux Runtime
+container, so the game's "Linux runtime" stays the default (`docs/port-plan.md` §9.17).
+
 Then, in `packaging/steam`, with the SDK's `steamcmd`, which needs `chmod +x` once for it and `steamcmd.sh` (it asks for
 the password and the Steam Guard code):
 
@@ -70,8 +122,19 @@ sdk/tools/ContentBuilder/builder_osx/steamcmd.sh +login <account> +run_app_build
 in it, where they were, flagged `userconfig`, and unchanged from the live build.
 Never commit the SDK or its libraries, and never ship `steam_appid.txt`.
 
-**Before any build goes to `default`:** read in Steamworks which depots the build holds. Whether a build that leaves
-a depot out keeps its last content is unverified, and Windows and Linux players must not lose theirs.
+The protected copy of the 2018 build (`old_454190.vdf`) holds all five depots, each as Steam's console downloads it
+(`download_depot 454190 <depot> <manifest>`, the manifests in the app's public configuration), in a folder of its own
+in `artifacts/steam/old`: `macos` (with `Cubicolor.app` in it), `windows32`, `windows64`, `linux32` and `linux64`.
+The Linux ones are downloaded on the Mac: Steam on Windows drops the executable flag of the launcher, Java and its
+libraries. Their save files are byte for byte the ones in `packaging/steam/legacy` (checked 2026-11-30).
+
+**A build that leaves depots out** is merged, when set live, into the build already on that branch: its depots replace
+those, the others stay as they were (the preview Steamworks shows before "set live" lists each depot's manifest
+before and after). So each platform can be uploaded from its own machine: `app_454190_windows.vdf` and
+`old_454190_windows.vdf` carry only Windows, `app_454190_linux.vdf` only Linux (2026-12-05: on `beta` 27168621, the
+new macOS, Windows and 64-bit Linux builds and the old 32-bit Windows and Linux; on `legacy` 27168865, the 2016 and
+2018 builds with the saves protected on every system, the Linux depots from `old_454190_linux.vdf`).
+**Before any build goes to `default`:** read in Steamworks which depots the merged build holds.
 
 ## Left to do in Steamworks
 
@@ -89,63 +152,93 @@ published; builds are separate, and only go live where they are set live.
 3. On the Builds page, "Create new app branch", twice: one for the new build, with a password, and one for the
    protected copy of the 2018 build.
 4. Upload (`Preview` `0`), set the build live on the new branch, and check which depots it holds.
-5. Done on macOS (2026-11-22), with the protected copy on the way back; the overlay works. On each other system: install the public build, solve some levels, switch to the branch, check the progress and settings,
-   play, switch back. Start it from the library; look at the overlay and at an achievement being granted.
+5. Done on macOS (2026-11-22), Windows (2026-11-30) and Linux (2026-12-05), with the protected copy on the way back;
+   the overlay works on all three, and an achievement is granted on all three.
 6. Steam Cloud, with "Enable cloud support for developers only" first: a quota and a number of files; `progress.txt`
    and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, with root overrides to MacAppSupport and
-   LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced.
+   LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced. `settings.txt` carries fullscreen and
+   VSync along with the volumes and keys; synced anyway. **With the release, not before** (decided 2026-11-30, Stefan):
+   Cloud settings only take effect when published, even for developers only, and publishing takes everything pending
+   with it, item 7's languages included. Set it up then, and test it on the beta just before `default` changes. Today
+   the quota is 0, so Cloud is off; the Auto-Cloud rules show once a quota is set.
 
 ### For the release
 
 7. Base languages on the Manage Depots page: the ten, and Latin American Spanish, which reads the Spanish table.
    The store page's languages and texts are set apart from them, and the achievements' under Achievement Localization.
-8. Launch options: the one on the branch `test` gone. With the Windows executable named `cubicolor.win64.exe` the others
-   fit both the old and the new build.
-9. The 32-bit depots (454191, 454194): not supported (decided 23 November 2026). They stay out of every new build, so
-   Steam keeps the 2018 version in them, and a 32-bit system keeps the old game. Checked on 23 November 2026: both
-   depots are limited to 32-bit systems and the 64-bit ones to 64-bit systems, and so are the two Windows launch
-   options, so a 64-bit system never installs or offers the old version beside the new one. The one Linux launch
-   option, `Cubicolor`, serves both architectures, so the new Linux executable keeps that name.
+   Both are entered and wait unpublished since 2026-11-23 (the Publish tab's differences: "stats" and "common"):
+   published, they'd list the languages for the old version too, which is English only. Until then Steam reports
+   `english` to the game.
+8. Launch options: the one on the branch `test` gone. The Windows executable is named `cubicolor.win64.exe`
+   (`packaging/windows/package.sh`), so the others fit both the old and the new build.
+9. The 32-bit depots (454191, 454194) keep the old version (decided 2026-11-30, Stefan): Godot on Windows, Java on
+   Linux. No build uploads them, so merging keeps what they hold, launch options and saves included. Valve ended
+   Steam on 32-bit Windows in 2026. Check before the release that the merged build on `default` still lists them with
+   their 2018 manifests. Checked on 2026-11-23: both depots are limited to 32-bit systems and the 64-bit ones to
+   64-bit systems, and so are the two Windows launch options, so a 64-bit system never installs or offers the old
+   version beside the new one. The one Linux launch option, `Cubicolor`, serves both architectures, so the new Linux
+   executable keeps that name.
 10. The store page (Edit Store Page). Saved changes stay a draft until Publish, which sends the whole draft at once,
-    so while it holds the new page nothing else on the store page is published. As read on 23 November 2026:
+    so while it holds the new page nothing else on the store page is published. As read on 2026-11-23:
     - **Description:** English only, from 2016, and it says 50 levels; the game has 48. The corrected text and its
-      translations are in `docs/store-texts.md`, and saved in the store page draft on 23 November 2026 (Spanish in
-      both Spanish fields), not published.
-    - **Supported languages:** the ten ticked (interface only) in the draft on 23 November 2026. Latin American
-      Spanish is not ticked: Steamworks asks for both Spanish variants only when each has its own translation, and
-      ours is Spain's. Its description field still holds the Spanish text, and the depot's base languages still
-      give Latin American players the Spanish table in the game (step 7).
-    - **System requirements:** minimums in the draft since 23 November 2026, English only (Steam shows English
-      where a language has none): Windows 10 (64-bit), x64, Direct3D 11; macOS 12, Apple Silicon or Intel; Ubuntu
-      22.04 or similar (64-bit), x64, Vulkan. 512 MB memory and 100 MB disk on each, from the macOS build: 41 MB
-      universal app, and a peak footprint of 158 MB over the whole playthrough at 1920×1080. Check the Linux
-      distribution and Vulkan wording once that port runs.
+      translations are in `docs/store-texts.md`, and saved in the store page draft on 2026-11-23 (Spanish in both
+      Spanish fields), not published.
+    - **Supported languages:** the ten ticked (interface only) in the draft on 2026-11-23. Latin American Spanish is
+      not ticked: Steamworks asks for both Spanish variants only when each has its own translation, and ours is
+      Spain's. Its description field still holds the Spanish text, and the depot's base languages still give Latin
+      American players the Spanish table in the game (step 7).
+    - **System requirements:** the live page reads Vista and OpenGL ES 3.0. The draft has held minimums since
+      2026-11-23, English only (Steam shows English where a language has none), from the macOS build alone: Windows 10
+      (64-bit), x64, Direct3D 11; macOS 12, Apple Silicon or Intel; Ubuntu 22.04 or similar (64-bit), x64, Vulkan;
+      512 MB memory and 100 MB disk on each. The ports measured more since, so the draft is to be brought in line with
+      this table (2026-11-30; the memory measured on Windows at 1920×1080, about 140 MB at most, so 1 GB leaves
+      plenty):
+
+      | | Windows | macOS | Linux |
+      |---|---|---|---|
+      | OS | Windows 10 version 1703 or later, 64-bit | macOS 12 Monterey or later | 64-bit, glibc 2.34 or later (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3) |
+      | Processor | 64-bit, with SSE4.2 (Intel since 2008, AMD since 2011) | Apple silicon or Intel | As Windows |
+      | Memory | 1 GB RAM | 1 GB RAM | 1 GB RAM |
+      | Graphics | Direct3D 10 class (feature level 10.0) | Any Mac that runs macOS 12 (Metal) | Vulkan 1.3 (Mesa 22 or NVIDIA 510 and later) |
+      | DirectX | Version 11 | | |
+      | Storage | 100 MB | 100 MB | 100 MB |
+
+      Windows 10 1703 is the oldest with DirectWrite's font sets and per-monitor scaling as the game uses them; SSE4.2
+      is NativeAOT's default for x64 (x86-64-v2), never tried on an older processor. The Windows folder is 34 MB, the
+      universal app 41 MB; 100 MB leaves room for both. Linux (2026-12-05): the folder is 35 MB, the whole
+      playthrough peaks at 218 MB; Vulkan 1.3 leaves out Intel GPUs older than Skylake (Mesa gives those 1.2).
     - **Features:** single-player and achievements are set. Steam Cloud only once it works (step 6).
-    - **Controller support:** the questionnaire was never started. Answer it once the controller support is tested
-      on each system.
+    - **Controller support:** the questionnaire was never started. Xbox controllers are read natively on Windows
+      (XInput); Xbox, PlayStation and Nintendo controllers natively on Linux (evdev); others through Steam Input, which
+      presents them as one (step 12).
     - **Accessibility:** the questionnaire, optional.
     - **Developer, publisher, website and support:** "Stefan Seil" as developer and publisher (was Moltenplay),
       `https://srseil.com` as the website and `support@srseil.com` as the support email, in the draft since
-      23 November 2026. That address has to work before the release. A Steam developer page for the new name can
-      be linked later.
-    - **Graphical assets:** rendered by the game (`--art <dir>`). In the draft since 23 November 2026, as standard
-      assets: header, small, main and vertical capsules, page background, and the library capsule, header, hero and
-      logo, and the five new screenshots (marked suitable for all ages) in place of the six from 2016. Still to do:
-      the library logo's position over the hero (Steamworks opens a pop-up for it).
-    - **Trailer:** `tools/trailer/make.sh` (48 s, 1080p60; the same file on every run). Uploaded on 23 November
-      2026 as "Cubicolor Trailer 2.0" and converted the same day. The live store page still shows only the 2016
-      trailer and screenshots, so a new trailer, though marked visible, waits for Publish like the rest of the
-      draft. It is in the category General/Film and shows before the screenshots; the 2016 trailer is deleted from
-      the draft (still on the live page until Publish). Its music is Kevin MacLeod's, CC BY 3.0: the credit is in the
-      store page's legal notes (English only, in the draft since 23 November 2026). Typographic quotes there, as
-      that field stores straight ones as `&quot;`.
+      2026-11-23. That address has to work before the release. A Steam developer page for the new name can be linked
+      later.
+    - **Graphical assets:** rendered by the game (`--art <dir>`). In the draft since 2026-11-23, as standard assets:
+      header, small, main and vertical capsules, page background, and the library capsule, header, hero and logo, and
+      the five new screenshots (marked suitable for all ages) in place of the six from 2016. Still to do: the library
+      logo's position over the hero (Steamworks opens a pop-up for it).
+    - **Trailer:** `tools/trailer/make.sh` (48 s, 1080p60; the same file on every run). Uploaded on 2026-11-23 as
+      "Cubicolor Trailer 2.0" and converted the same day. The live store page still shows only the 2016 trailer and
+      screenshots, so a new trailer, though marked visible, waits for Publish like the rest of the draft. It is in
+      the category General/Film and shows before the screenshots; the 2016 trailer is deleted from the draft (still on
+      the live page until Publish). Its music is Kevin MacLeod's, CC BY 3.0: the credit is in the store page's legal
+      notes (English only, in the draft since 2026-11-23). Typographic quotes there, as that field stores straight
+      ones as `&quot;`.
     - **Achievements:** names and descriptions in the ten languages (`docs/achievement-texts.md`), saved in
-      Steamworks on 23 November 2026 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
+      Steamworks on 2026-11-23 through the localisation CSV of Stats & Achievements (Spanish in both Spanish
       columns). Live once the Steamworks settings are published.
-    - **Steam Deck:** after the Linux port, a compatibility review can be requested.
+    - **Steam Deck:** now that Linux runs, a compatibility review can be requested.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
     version on its branch must still start.
-12. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
-    and an Update Visibility Round. The account that sets it live has had both since 23 November 2026, so the wait
-    after a change to its security is over.
+12. Steam Input (Application → Steam Input): the default configuration "Generic Gamepad" instead of "Keyboard and Mouse
+    (WASD)", which turns a PlayStation pad into keys the game doesn't read; and Steam Input on for PlayStation, Nintendo
+    Switch, Generic (DirectInput) and Future devices, not Xbox, which the game reads itself. Tested 2026-11-30 with a
+    PlayStation pad on Windows through the local Gamepad template. It applies to every branch, so with the release:
+    whether the Java version handles a gamepad is unknown. Publishing it also publishes item 7's waiting changes.
+13. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
+    and an Update Visibility Round. The account that sets it live has had both since 2026-11-23, so the wait after a
+    change to its security is over.

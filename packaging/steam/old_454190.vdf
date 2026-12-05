@@ -1,6 +1,7 @@
 // The build of 2018 once more, with the files the old versions save to flagged "userconfig": going back to the build
 // itself (2752730) makes Steam put its own copies over the player's. Its content is what Steam's console downloads
-// ("download_depot 454190 <depot> <manifest>"), laid out in artifacts/steam/old (docs/steam.md).
+// ("download_depot 454190 <depot> <manifest>", each depot into a folder of its own), laid out in artifacts/steam/old
+// (docs/steam.md).
 "AppBuild"
 {
     "AppID" "454190"
@@ -10,11 +11,33 @@
     "BuildOutput" "../../artifacts/steam/output-old"
     "Depots"
     {
+        "454191"
+        {
+            "FileMapping" { "LocalPath" "windows32/*" "DepotPath" "." "Recursive" "1" }
+            "FileProperties" { "LocalPath" "windows32/project.godot" "Attributes" "userconfig" }
+        }
+        "454192"
+        {
+            "FileMapping" { "LocalPath" "windows64/*" "DepotPath" "." "Recursive" "1" }
+            "FileProperties" { "LocalPath" "windows64/project.godot" "Attributes" "userconfig" }
+        }
         "454193"
         {
             "FileMapping" { "LocalPath" "macos/*" "DepotPath" "." "Recursive" "1" }
             "FileProperties" { "LocalPath" "macos/Cubicolor.app/Contents/MacOS/savestates/savestate.xml" "Attributes" "userconfig" }
             "FileProperties" { "LocalPath" "macos/Cubicolor.app/Contents/MacOS/config/config.xml" "Attributes" "userconfig" }
+        }
+        "454194"
+        {
+            "FileMapping" { "LocalPath" "linux32/*" "DepotPath" "." "Recursive" "1" }
+            "FileProperties" { "LocalPath" "linux32/savestates/savestate.xml" "Attributes" "userconfig" }
+            "FileProperties" { "LocalPath" "linux32/config/config.xml" "Attributes" "userconfig" }
+        }
+        "454195"
+        {
+            "FileMapping" { "LocalPath" "linux64/*" "DepotPath" "." "Recursive" "1" }
+            "FileProperties" { "LocalPath" "linux64/savestates/savestate.xml" "Attributes" "userconfig" }
+            "FileProperties" { "LocalPath" "linux64/config/config.xml" "Attributes" "userconfig" }
         }
     }
 }

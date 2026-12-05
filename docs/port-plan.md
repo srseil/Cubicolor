@@ -161,9 +161,10 @@ tools/                     development tools (sound lab, store-art renders)
 - **Steam:** P/Invoke over the Steamworks flat API (`SteamAPI_Init`, user stats and achievements
   `COMPLETE_NORMAL`, `COMPLETE_SMART`, `COMPLETE_GENIUS`, `RunCallbacks`). The game runs without Steam
   too.
-- **Builds:** .NET 10 NativeAOT, one self-contained binary per OS.
+- **Builds:** .NET 11 NativeAOT, one self-contained binary per OS (.NET 10 until 2026-11-23, §9.13).
   - macOS ships as a universal arm64 and x64 `.app`, signed and notarized. It is built on this Mac.
-  - Windows and Linux ship x64; 32-bit is dropped.
+  - Windows and Linux ship x64. The 32-bit depots keep the old version and get no updates (decided 2026-11-30,
+    Stefan; `docs/steam.md`).
   - NativeAOT cannot cross-compile between operating systems, so Windows and Linux are built on
     Stefan's dual-boot laptop. GitHub Actions can be added for CI later.
 
@@ -180,7 +181,7 @@ needs. That leaves no asset pipeline for meshes, textures or sounds.
 | Key tile "+" | `tile.png`, 1536² | **Shader:** a rounded-plus signed distance field. Sharp at any size |
 | Exit top | `exit_tile.png`, 1536² | **Shader:** a rounded-square signed distance field |
 | Colouring effect | 30 mask frames at 2048² on a cube-net UV layout, stepped at 33 fps over 0.87 s. Paint rises up the sides in rounded "fingers", then closes over the top from the edges inward | **Shader, in object space:** one value per fragment, its distance along the surface from the bottom edge, offset by a smooth per-side finger profile and thresholded by time. Smooth instead of stepped, and needs no UV net. Matched against the old frames side by side |
-| Fonts | Vollkorn (OFL) | Kept |
+| Fonts | Vollkorn (OFL) | Kept; PromptFont (OFL) added for Linux's controls screen symbols, in Linux builds only |
 | Sounds | 6 OGG, edited from Freesound recordings | **Synthesized at startup** (§4.1). The old ones are the reference |
 | Music | "Relaxing Piano Music" by Kevin MacLeod (CC BY 3.0), 24.8 min | **Ogg Vorbis** at quality 5, 25.6 MB, decoded by our own reader. Attribution stays in the credits |
 | GUI images | arrows, checkboxes | Drawn as vector shapes in the UI |
@@ -338,7 +339,8 @@ macOS-only and moves on its own.
    history, which already holds it, doesn't grow. Git LFS would add setup to every clone and CI checkout
    for no saving.
 10. **A folder per platform, assets as separate files** (decided 2026-10-25): `Cubicolor.app` on macOS;
-    `Cubicolor.exe`, `steam_api64.dll` and `assets/` on Windows; `Cubicolor`, `libsteam_api.so` and
+    `cubicolor.win64.exe` (the Godot version's name, which its launch option names), `steam_api64.dll` and
+    `assets/` on Windows; `Cubicolor`, `libsteam_api.so` and
     `assets/` on Linux, each one Steam depot. SteamPipe sends only the chunks that changed, so a code fix is
     just the executable; with the assets embedded in it, a fix could resend the 26 MB of music. The Steam
     library comes from the Steamworks SDK and ships with the game: the Steam client doesn't provide it.
@@ -356,6 +358,62 @@ macOS-only and moves on its own.
      forms. `LanguageTests` fails when a table uses a character the trimmed fonts lack.
    - The translations are machine-drafted and need a native speaker's pass. The Steam store page and the
      languages listed in Steamworks are to be translated and set with them.
+
+12. **Windows without the Windows SDK** (decided 2026-10-25). The HLSL ships as source and is compiled at load by
+    `d3dcompiler_47.dll`, part of Windows since 8.1, as Metal compiles its own; building needs only the .NET SDK,
+    and packaging (NativeAOT's linker) Visual Studio's Build Tools. COM is called through vtable slots
+    (`Platform/Windows/Com.cs`), since NativeAOT has no built-in COM interop.
+    - Feature level 10.0 and up, shader model 4; WARP when there is no GPU driver.
+    - Fullscreen is a borderless window over the monitor, never an exclusive mode.
+    - Kerning comes from a DirectWrite text layout of each pair, as Core Text's `CTLine` gives it on macOS, and
+      line metrics from the font's `hhea` table, as Core Text uses, so text sits the same on both. Needs
+      Windows 10 1703 (font sets).
+    - Controllers through XInput: Xbox pads, and PlayStation or Switch pads only through Steam Input. Windows
+      has no SF Symbols, so the controls screen names buttons and keys in text.
+13. **.NET 11** (decided 2026-11-23, Stefan): from .NET 10 LTS to .NET 11, a Standard Term Support release (two
+    years, to November 2028; .NET 10 had three). SDKs come from `dotnetup`, Microsoft's toolchain manager, on every
+    machine that builds the game.
+14. **Kerning on Linux through HarfBuzz** (decided 2026-12-02). FreeType reads only the old `kern` table, and
+    Vollkorn keeps its kerning in GPOS, so a pair is measured by HarfBuzz's shaping of it (`libharfbuzz.so.0`), as
+    Core Text's `CTLine` and DirectWrite's layout measure one. Like FreeType, it is on every desktop Linux and in the
+    Steam Linux Runtime. Metrics are the hhea table's and advances unhinted, as on the other two.
+15. **Vulkan 1.3, GLSL compiled at build time** (decided 2026-12-02, Stefan chose hand-written GLSL over compiling the
+    HLSL to SPIR-V). `Shaders/Scene.glsl` and `Overlay.glsl` hold both stages, each compiled by `glslc` with
+    `VERTEX_SHADER` or `FRAGMENT_SHADER` defined, on Linux builds only (`Cubicolor.csproj`); the SPIR-V is embedded.
+    `glslc` comes from the distribution (`apt install glslc`) rather than the whole Vulkan SDK.
+    - Vulkan 1.3 core: dynamic rendering (no render pass objects) and synchronization2. Every Mesa driver of the last
+      years, NVIDIA's, the Steam Deck's and lavapipe (the software fallback, as WARP is on Windows) have it.
+    - Each draw's constants are pushed (144 bytes; desktop drivers allow 256), the frame's in a uniform buffer.
+    - Vulkan's clip space has y down; the viewport is flipped, so the matrices and shaders match Metal's and HLSL's.
+    - A discrete GPU is preferred over an integrated one. `VULKAN_DEBUG=1` turns on the validation layer
+      (`apt install vulkan-validationlayers`), as `MTL_DEBUG_LAYER` and `D3D11_DEBUG` do.
+16. **Symbols on Linux from PromptFont** (decided 2026-12-05, Stefan; replaces naming everything in text, decided
+    2026-12-02). No icon font is on every desktop, so the game ships PromptFont 1.16 (Shinmera, SIL OFL 1.1,
+    codeberg.org/shinmera/promptfont) in `assets/fonts`, whole (300 KB), and draws its glyphs through FreeType.
+    - Controller buttons follow the pad's maker, which evdev gives: Xbox letters, PlayStation shapes, Nintendo letters
+      in their own positions. Steam Input's virtual pad is an Xbox pad. The D-pad is PromptFont's plain one for every
+      pad: its Xbox D-pad marks the arm by a notch too small to see on a button.
+    - Each glyph is scaled so its ink is the height asked for, as SF Symbols and Segoe's icons fill theirs.
+    - Arrow keys show plain arrows. PromptFont draws Return, Tab, Shift and the like only as whole keycaps, so those
+      are named in text, as other keys are. Key labels come from the X server's layout once there is a window;
+      headless runs name them as a US keyboard prints them.
+    - It goes with Linux builds alone (`Cubicolor.csproj`), as the SPIR-V does.
+    - Not in the credits screen (Stefan, 2026-12-05): the author asks for a credit, but the OFL doesn't require one,
+      and the credits stay as they are on every system. Its licence ships beside it.
+17. **Linux: X11, ALSA, evdev, built on the laptop** (2026-12-02).
+    - The window is X11 (XWayland under Wayland); the scale is `Xft.dpi` over 96, as GTK and Qt read it. Fullscreen is
+      the window manager's (`_NET_WM_STATE_FULLSCREEN`); nothing changes the display mode.
+    - Sound goes to ALSA's `default`, which desktops route to PipeWire or PulseAudio, so the output follows the device
+      the desktop chooses.
+    - Controllers through evdev: a device with the south face button and a left stick. The Xbox driver and Steam's
+      virtual pad report X and Y swapped against the kernel's position names; PlayStation and Nintendo pads follow
+      them. Steam Input's real pads are left out as `SDL_GAMECONTROLLER_IGNORE_DEVICES` names them.
+    - **glibc 2.34 or newer** (decided 2026-12-05, Stefan). NativeAOT links against the build machine's glibc: built
+      on Ubuntu 26.04 the game needs 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 and newer), which Steam's
+      default for a native game (the system's own libraries) meets. Inside a Steam Linux Runtime container (soldier,
+      glibc 2.31, as snap Steam starts it) it runs too, as the container takes the system's newer glibc. Building in
+      an older container to reach older systems is not done. `package.sh` prints what a build needs; a release
+      checks it is still 2.34.
 
 ## 10. Where it stands
 
@@ -384,3 +442,25 @@ macOS-only and moves on its own.
   `docs/steam.md`'s list, Windows, Linux.
 - 2026-11-22: **the migration test passes on macOS,** on real Steam: 2016 build, beta, and back to a protected copy of
   the old build (`docs/steam.md`). Open there: Windows, Linux, and starting natively on Apple silicon.
+- 2026-11-23: **Windows playable, headless-verified** (§9.12): Win32, Direct3D 11, DirectWrite, WASAPI, XInput. All
+  48 levels play through the real game headless on Direct3D; the menus, levels, CJK text and every store image
+  render as on macOS. A NativeAOT `cubicolor.win64.exe` (7.4 MB) builds with `packaging/windows/package.sh`. Not yet
+  checked by a person: the game in a window (input, fullscreen, DPI changes, sound, a controller).
+- 2026-11-30: **the migration test passes on Windows,** on real Steam: 2018 build, beta, and back to the protected copy
+  (`docs/steam.md`), uploaded from Windows (Steam merges a build with some depots into the branch's). Played in a window
+  by Stefan: resizing, two monitors, an Xbox controller, Steam's overlay (after a fix), the NVIDIA GPU. Open: Linux, code
+  signing (Smart App Control, deferred).
+- 2026-12-02: **Linux headless, on Vulkan.** .NET 11 from `dotnetup` on Stefan's laptop (Ubuntu 26.04). FreeType and
+  HarfBuzz for glyphs (§9.14), the Vulkan renderer with GLSL compiled by `glslc` (§9.15). The menus, levels, CJK text
+  and the controls screen render as on the other two; the headless `--playthrough` passes.
+- 2026-12-02: **Linux complete as far as it can be checked headless** (§9.17): the X11 window with keyboard and mouse,
+  ALSA, evdev controllers, Steam's overlay presented to again, `packaging/linux/package.sh` (NativeAOT, 8.7 MB). The
+  packaged executable passes the headless `--playthrough`; the swap chain is tested on a window that is never shown.
+  Not yet checked by a person: the game in a window (input, fullscreen, HiDPI, sound, a controller). Open: the
+  Steamworks SDK on the laptop for `--check-steam`, the migration test, the oldest glibc (§9.17).
+- 2026-12-05: **the migration test passes on Linux,** on real Steam (Ubuntu's snap): 2016 build, beta, and back to the
+  protected copy, now on `legacy` for Linux too (`docs/steam.md`). Played in a window by Stefan: resizing (a lost
+  device and a black flicker fixed), fullscreen, an Xbox controller, Steam's overlay. The controls screen's symbols
+  come from PromptFont (§9.16). Also by Stefan: a PlayStation pad, fractional scaling, an external monitor (leaving
+  fullscreen, the window now stays on the monitor it was fullscreen on, which Mutter alone doesn't do). `--check-steam`
+  passes with SDK 1.65, and `--achievement` grants and clears one through Steam. glibc 2.34 stays the floor (§9.17).
