@@ -159,8 +159,12 @@ published; builds are separate, and only go live where they are set live.
    LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced. `settings.txt` carries fullscreen and
    VSync along with the volumes and keys; synced anyway. **With the release, not before** (decided 2026-11-30, Stefan):
    Cloud settings only take effect when published, even for developers only, and publishing takes everything pending
-   with it, item 7's languages included. Set it up then, and test it on the beta just before `default` changes. Today
-   the quota is 0, so Cloud is off; the Auto-Cloud rules show once a quota is set.
+   with it, item 7's languages included. Test it on the beta just before `default` changes. Entered on 2026-12-05,
+   unpublished, with "developers only" still ticked: 10 MB and 10 files (Steamworks' minimums; the two files are under
+   1 KB), the rules `progress.txt` and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, and the
+   overrides WinAppDataRoaming to MacAppSupport on macOS and to LinuxXdgDataHome on Linux, with no path added. The 2016
+   rule and its macOS override were edited into these, so none is left. For the release: untick "developers only",
+   and tick Steam Cloud under the store page's supported features.
 
 ### For the release
 
