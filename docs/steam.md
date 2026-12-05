@@ -274,3 +274,6 @@ published; builds are separate, and only go live where they are set live.
     a description, not only a title. Update visibility round 2 of 5 started the same day (Marketing &
     Visibility), with the announcement's subtitles as its descriptions; round 1 was the 2018 controller update. The account that sets it live has had both since 2026-11-23, so the wait after a
     change to its security is over.
+14. Discounts: 20% for the release week (a custom discount, 6 to 13 December 2026) and 20% in the Winter Sale 2026
+    (17 December to 4 January), both scheduled on 2026-12-05. Seasonal sales are exempt from Steam's 30 days
+    between discounts, so a custom discount just before one doesn't keep a product out of it.
