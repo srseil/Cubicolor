@@ -13,7 +13,7 @@ namespace Cubicolor.Platform.Mac;
 // The game owns its loop, so the application is never `run`: each frame takes every queued event, lets the
 // input see it (MacInput), then hands it on to AppKit with sendEvent:, which delivers it to the window and
 // view as usual and keeps menus, window dragging and text input working.
-internal static unsafe class AppKit
+internal static unsafe partial class AppKit
 {
     private const string AppKitPath = "/System/Library/Frameworks/AppKit.framework/AppKit";
     private static readonly IntPtr Library = NativeLibrary.Load(AppKitPath);
@@ -121,6 +121,18 @@ internal static unsafe class AppKit
         if (nsurl == IntPtr.Zero) return;
         Send<byte, IntPtr>(Send<IntPtr>(Class("NSWorkspace"), Sel("sharedWorkspace")), Sel("openURL:"), nsurl);
     }
+
+    // Whether Steam put its overlay into the game, as it does when it starts the game with the overlay on: it inserts
+    // its renderer into every process it starts (DYLD_INSERT_LIBRARIES).
+    public static bool SteamOverlayLoaded()
+    {
+        for (uint i = 0, count = _dyld_image_count(); i < count; i++)
+            if (Marshal.PtrToStringUTF8(_dyld_get_image_name(i))?.EndsWith("/gameoverlayrenderer.dylib", StringComparison.Ordinal) == true) return true;
+        return false;
+    }
+
+    [LibraryImport("/usr/lib/libSystem.B.dylib")] private static partial uint _dyld_image_count();
+    [LibraryImport("/usr/lib/libSystem.B.dylib")] private static partial IntPtr _dyld_get_image_name(uint index);
 
     // The application's icon, which the Dock shows while the game runs, from an image file. A missing or
     // unreadable file is a warning, not a reason not to start.

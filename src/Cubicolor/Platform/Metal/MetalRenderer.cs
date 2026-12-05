@@ -11,8 +11,8 @@ using static Cubicolor.Platform.Mac.ObjC;
 namespace Cubicolor.Platform.Metal;
 
 // The renderer on macOS. One render pass a frame into a multisampled target: the underlay, the scene's opaque
-// meshes, then its translucent ones farthest first, then the overlay; resolved into the window's drawable, or, with no
-// window (headless), into a texture of its own that ReadPixels copies out.
+// meshes, then its translucent ones farthest first, then the overlay; resolved into a texture of its own, which
+// ReadPixels copies out and, with a window, is copied into the window's drawable (and again by ShowAgain).
 internal sealed unsafe class MetalRenderer : IRenderer
 {
     private const int Samples = 4;
@@ -30,8 +30,8 @@ internal sealed unsafe class MetalRenderer : IRenderer
     private readonly MetalAtlas _atlas;
     private readonly List<(MetalBuffer Vertices, MetalBuffer Indices, int IndexCount)> _meshes = [];
 
-    private MetalTexture _multisample, _depth, _offscreen;
-    private IntPtr _lastFrame;   // the texture the last frame resolved into (retained while it is the offscreen one)
+    private MetalTexture _multisample, _depth, _resolved;
+    private bool _drawn;   // whether _resolved holds a frame
 
     public string Name => $"Metal ({_device.Name})";
     public int Width { get; private set; }
@@ -136,24 +136,18 @@ internal sealed unsafe class MetalRenderer : IRenderer
         EnsureTargets(width, height);
 
         IntPtr drawable = IntPtr.Zero;
-        IntPtr target;
         if (_layer is { } layer)
         {
             layer.SetDrawableSize((uint) width, (uint) height);
             drawable = layer.NextDrawable();
             if (drawable == IntPtr.Zero) return false;
-            target = MetalLayer.TextureOf(drawable);
-        }
-        else
-        {
-            target = _offscreen.Handle;
         }
 
         var commands = MetalCommandBuffer.From(_queue, "frame");
         var pass = RenderPassDescriptor.Create();
         Vector4 background = scene.Background;
         // A transparent background (for images to lay over others) clears to premultiplied colour.
-        pass.ColorResolved(0, _multisample, new MetalTexture(target, (uint) width, (uint) height), LoadAction.Clear,
+        pass.ColorResolved(0, _multisample, _resolved, LoadAction.Clear,
             new MTLClearColor(background.X * background.W, background.Y * background.W, background.Z * background.W, background.W));
         pass.Depth(_depth, LoadAction.Clear, StoreAction.DontCare, 1.0);
         MetalRenderEncoder encoder = commands.RenderPass(pass);
@@ -206,7 +200,7 @@ internal sealed unsafe class MetalRenderer : IRenderer
         if (overlay.Length > 0) DrawOverlay(encoder, overlayBuffer, underlay.Length, overlay.Length, width, height);
         encoder.End();
 
-        if (drawable != IntPtr.Zero) commands.Present(drawable);
+        if (drawable != IntPtr.Zero) CopyAndPresent(commands, drawable);
         commands.Commit();
         double cpuMs = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         Stats = new RenderStats(cpuMs, Stats.GpuMs, _drawCalls + (underlay.Length > 0 ? 1 : 0) + (overlay.Length > 0 ? 1 : 0),
@@ -225,10 +219,34 @@ internal sealed unsafe class MetalRenderer : IRenderer
             if (commands.Status == CommandBufferStatus.Error) throw new InvalidOperationException($"The frame failed on the GPU: {commands.ErrorMessage}");
             Stats = Stats with { GpuMs = (commands.GpuEndTime - commands.GpuStartTime) * 1000 };
         }
-        _lastFrame = target;
+        _drawn = true;
         Width = width;
         Height = height;
         return true;
+    }
+
+    // Steam's overlay draws into the drawable as it is presented, so the frame is kept apart from it: shown again, it
+    // shows the same picture under whatever the overlay draws then.
+    public bool ShowAgain()
+    {
+        if (_layer is not { } layer || !_drawn) return false;
+        using var pool = AutoreleasePool.Push();
+        IntPtr drawable = layer.NextDrawable();
+        if (drawable == IntPtr.Zero) return false;
+        var commands = MetalCommandBuffer.From(_queue, "frame again");
+        CopyAndPresent(commands, drawable);
+        commands.Commit();
+        Release(ref _lastCommands);
+        _lastCommands = objc_retain(commands.Handle);
+        return true;
+    }
+
+    private void CopyAndPresent(MetalCommandBuffer commands, IntPtr drawable)
+    {
+        MetalBlitEncoder blit = commands.Blit();
+        blit.Copy(_resolved, MetalLayer.TextureOf(drawable));
+        blit.End();
+        commands.Present(drawable);
     }
 
     private void DrawOverlay(MetalRenderEncoder encoder, MetalBuffer vertices, int first, int count, int width, int height)
@@ -266,29 +284,29 @@ internal sealed unsafe class MetalRenderer : IRenderer
         ReleaseTargets();
         _multisample = _device.NewMultisampleTexture("scene colour", ColorFormat, (uint) width, (uint) height, Samples);
         _depth = _device.NewMultisampleTexture("scene depth", PixelFormat.Depth32Float, (uint) width, (uint) height, Samples);
-        if (_layer == null)
-            _offscreen = _device.NewTexture("offscreen frame", ColorFormat, (uint) width, (uint) height,
-                TextureUsage.RenderTarget | TextureUsage.ShaderRead, StorageMode.Private);
+        _resolved = _device.NewTexture("resolved frame", ColorFormat, (uint) width, (uint) height,
+            TextureUsage.RenderTarget | TextureUsage.ShaderRead, StorageMode.Private);
+        _drawn = false;
     }
 
     private void ReleaseTargets()
     {
-        foreach (MetalTexture texture in new[] { _multisample, _depth, _offscreen })
+        foreach (MetalTexture texture in new[] { _multisample, _depth, _resolved })
         {
             IntPtr handle = texture.Handle;
             if (handle != IntPtr.Zero) Release(ref handle);
         }
-        _multisample = _depth = _offscreen = default;
+        _multisample = _depth = _resolved = default;
     }
 
     public byte[] ReadPixels()
     {
-        if (_lastFrame == IntPtr.Zero) throw new InvalidOperationException("No frame has been drawn yet");
+        if (!_drawn) throw new InvalidOperationException("No frame has been drawn yet");
         using var pool = AutoreleasePool.Push();
         MetalBuffer buffer = _device.NewSharedBuffer((nuint) (Width * Height * 4));
         var commands = MetalCommandBuffer.From(_queue, "read pixels");
         MetalBlitEncoder blit = commands.Blit();
-        blit.Copy(new MetalTexture(_lastFrame, (uint) Width, (uint) Height), buffer);
+        blit.Copy(_resolved, buffer);
         blit.End();
         commands.Commit();
         commands.WaitUntilCompleted();
