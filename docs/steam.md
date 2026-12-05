@@ -179,19 +179,21 @@ published; builds are separate, and only go live where they are set live.
     The requirements read Vista and OpenGL ES 3.0 today. What the new version needs, as the store's fields ask
     (2026-11-30; the memory measured on Windows at 1920×1080, about 140 MB at most, so 1 GB leaves plenty):
 
-    | | Windows | macOS |
-    |---|---|---|
-    | OS | Windows 10 version 1703 or later, 64-bit | macOS 12 Monterey or later |
-    | Processor | 64-bit, with SSE4.2 (Intel since 2008, AMD since 2011) | Apple silicon or Intel |
-    | Memory | 1 GB RAM | 1 GB RAM |
-    | Graphics | Direct3D 10 class (feature level 10.0) | Any Mac that runs macOS 12 (Metal) |
-    | DirectX | Version 11 | |
-    | Storage | 100 MB | 100 MB |
+    | | Windows | macOS | Linux |
+    |---|---|---|---|
+    | OS | Windows 10 version 1703 or later, 64-bit | macOS 12 Monterey or later | 64-bit, glibc 2.34 or later (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3) |
+    | Processor | 64-bit, with SSE4.2 (Intel since 2008, AMD since 2011) | Apple silicon or Intel | As Windows |
+    | Memory | 1 GB RAM | 1 GB RAM | 1 GB RAM |
+    | Graphics | Direct3D 10 class (feature level 10.0) | Any Mac that runs macOS 12 (Metal) | Vulkan 1.3 (Mesa 22 or NVIDIA 510 and later) |
+    | DirectX | Version 11 | | |
+    | Storage | 100 MB | 100 MB | 100 MB |
 
     Windows 10 1703 is the oldest with DirectWrite's font sets and per-monitor scaling as the game uses them; SSE4.2
     is NativeAOT's default for x64 (x86-64-v2), never tried on an older processor. The Windows folder is 34 MB, the
     universal app a little more; 100 MB leaves room for both. Controller support: Xbox controllers natively (XInput),
-    others through Steam Input, which presents them as one.
+    others through Steam Input, which presents them as one. Linux (2026-12-05): the folder is 35 MB, the whole
+    playthrough peaks at 218 MB; Vulkan 1.3 leaves out Intel GPUs older than Skylake (Mesa gives those 1.2), and
+    Xbox, PlayStation and Nintendo controllers are read natively (evdev).
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
     the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
     version on its branch must still start.
