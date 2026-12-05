@@ -98,3 +98,6 @@ public interface IRenderer : IDisposable
     // The last drawn frame as RGBA bytes, row 0 at the top. For screenshots, which headless runs take.
     byte[] ReadPixels();
 }
+
+// The GPU device is gone (a driver reset, or a fault in what was sent to it): nothing can be drawn on it again.
+public sealed class RendererLostException(string message) : Exception(message);

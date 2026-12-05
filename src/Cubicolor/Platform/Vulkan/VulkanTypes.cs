@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using Cubicolor.Render;
 
 namespace Cubicolor.Platform.Vulkan;
 
@@ -12,7 +13,7 @@ internal static unsafe partial class Vk
     public const uint ApiVersion13 = 1u << 22 | 3u << 12;
 
     // VkResult
-    public const int Success = 0, NotReady = 1, Timeout = 2, Incomplete = 5, Suboptimal = 1000001003, OutOfDate = -1000001004;
+    public const int Success = 0, NotReady = 1, Timeout = 2, Incomplete = 5, Suboptimal = 1000001003, OutOfDate = -1000001004, ErrorDeviceLost = -4;
 
     // VkStructureType
     public const int StApplicationInfo = 0, StInstanceCreateInfo = 1, StDeviceQueueCreateInfo = 2, StDeviceCreateInfo = 3,
@@ -72,6 +73,7 @@ internal static unsafe partial class Vk
 
     public static void Check(int result, string what)
     {
+        if (result == ErrorDeviceLost) throw new RendererLostException($"{what} failed: the device was lost");
         if (result < 0) throw new InvalidOperationException($"{what} failed: VkResult {result}");
     }
 

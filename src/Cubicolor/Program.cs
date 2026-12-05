@@ -358,6 +358,7 @@ internal static class Program
         var clock = Stopwatch.StartNew();
         double last = 0;
         var meter = perf ? new WindowMeter() : null;
+        bool lost = false;
         while (!window.CloseRequested && !context.QuitRequested)
         {
             steam?.Tick();
@@ -397,6 +398,13 @@ internal static class Program
                 meter?.Count(frame, visible, now);
                 script?.AfterFrame(null);
             }
+            catch (RendererLostException e)
+            {
+                // Every frame after would fail the same way.
+                Log.Error($"Frame failed, and no more can be drawn: {e}");
+                lost = true;
+                break;
+            }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
                 // One bad frame is logged, not fatal.
@@ -404,6 +412,7 @@ internal static class Program
             }
         }
         saves.SaveSettings();
+        if (lost) return 1;
         if (script == null) return 0;
         if (window.CloseRequested && !script.Done && script.Error == null) Log.Error("Run failed: the window was closed");
         return window.CloseRequested ? 1 : Outcome(script);
