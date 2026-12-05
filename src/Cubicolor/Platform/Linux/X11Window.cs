@@ -34,6 +34,8 @@ internal sealed unsafe class X11Window : IWindow
     private readonly nuint _deleteWindow, _netWmState, _netWmStateFullscreen, _cursor;
     private readonly int _connection;
     private bool _mapped, _obscured;
+    // The monitor's area the window filled as it left fullscreen, until the window manager has put it back.
+    private (int X, int Y, int Width, int Height)? _leftFullscreen;
 
     private const int MinWidth = 480, MinHeight = 360;
 
@@ -178,6 +180,7 @@ internal sealed unsafe class X11Window : IWindow
             {
                 case ConfigureNotify:
                     (PixelWidth, PixelHeight) = (Math.Max(1, e.Width), Math.Max(1, e.Height));
+                    if (_leftFullscreen is { } area && (e.Width, e.Height) != (area.Width, area.Height)) ReturnTo(area);
                     break;
                 case MapNotify: _mapped = true; break;
                 case UnmapNotify: _mapped = false; break;
@@ -206,6 +209,7 @@ internal sealed unsafe class X11Window : IWindow
     {
         if (fullscreen == IsFullscreen) return;
         IsFullscreen = fullscreen;
+        _leftFullscreen = fullscreen ? null : Area();
         // The window manager's own fullscreen, asked for as the EWMH says: a message to the root window.
         Event e = default;
         byte* p = (byte*) &e;
@@ -220,6 +224,27 @@ internal sealed unsafe class X11Window : IWindow
         *(nint*) (p + 80) = 1;            // from an application
         XSendEvent(Display, XRootWindow(Display, XDefaultScreen(Display)), 0, SubstructureNotifyMask | SubstructureRedirectMask, &e);
         XFlush(Display);
+    }
+
+    // The window on the screen, in pixels from the top-left of the whole desktop.
+    private (int X, int Y, int Width, int Height) Area()
+    {
+        int x, y;
+        nuint child;
+        XTranslateCoordinates(Display, Handle, XRootWindow(Display, XDefaultScreen(Display)), 0, 0, &x, &y, &child);
+        return (x, y, PixelWidth, PixelHeight);
+    }
+
+    // Out of fullscreen, the window back on the monitor it was fullscreen on. Mutter puts it where it was before
+    // fullscreen, even when the player has since moved it to another monitor (Super+Shift+arrow); then it is moved
+    // back, centred on that monitor, at the size it came back with.
+    private void ReturnTo((int X, int Y, int Width, int Height) monitor)
+    {
+        _leftFullscreen = null;
+        var (x, y, width, height) = Area();
+        int centreX = x + width / 2, centreY = y + height / 2;
+        bool on = centreX >= monitor.X && centreX < monitor.X + monitor.Width && centreY >= monitor.Y && centreY < monitor.Y + monitor.Height;
+        if (!on) XMoveWindow(Display, Handle, monitor.X + (monitor.Width - width) / 2, monitor.Y + (monitor.Height - height) / 2);
     }
 
     public void Dispose()
