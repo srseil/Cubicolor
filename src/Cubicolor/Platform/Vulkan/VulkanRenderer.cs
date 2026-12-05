@@ -57,6 +57,7 @@ internal sealed unsafe class VulkanRenderer : IRenderer
     private uint _swapWidth, _swapHeight;
     private int _swapForWidth, _swapForHeight;
     private bool _swapStale;
+    private string? _swapDescribed;
 
     private int _frameIndex;
     private bool _drawn;
@@ -938,7 +939,10 @@ internal sealed unsafe class VulkanRenderer : IRenderer
             _presentSemaphores[s] = semaphore;
         }
         (_swapFormat, _swapWidth, _swapHeight, _swapForWidth, _swapForHeight, _swapStale) = (chosen.Format, w, h, width, height, false);
-        Log.Info(FormattableString.Invariant($"Swap chain: {w}x{h}, {count} images, format {chosen.Format}, present mode {mode}"));
+        // Logged when it changes in more than size, not for every step of a window being resized.
+        string described = FormattableString.Invariant($"{count} images, format {chosen.Format}, present mode {mode}");
+        if (described != _swapDescribed) Log.Info(FormattableString.Invariant($"Swap chain: {w}x{h}, {described}"));
+        _swapDescribed = described;
         return true;
     }
 
