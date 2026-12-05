@@ -216,8 +216,10 @@ published; builds are separate, and only go live where they are set live.
       later.
     - **Graphical assets:** rendered by the game (`--art <dir>`). In the draft since 2026-11-23, as standard assets:
       header, small, main and vertical capsules, page background, and the library capsule, header, hero and logo, and
-      the five new screenshots (marked suitable for all ages) in place of the six from 2016. Still to do: the library
-      logo's position over the hero (Steamworks opens a pop-up for it).
+      the five new screenshots (marked suitable for all ages) in place of the six from 2016. The library logo sits
+      at the bottom left of the hero (set 2026-12-05 in the positioning tool, a pop-up that also opens as a tab at
+      `admin/game/librarylogoeditorpopup/454190`). The library crops the hero's top and bottom to its window, so the
+      hero keeps its board in the middle band; the one with the board there replaced the first the same day.
     - **Trailer:** `tools/trailer/make.sh` (48 s, 1080p60; the same file on every run). Uploaded on 2026-11-23 as
       "Cubicolor Trailer 2.0" and converted the same day. The live store page still shows only the 2016 trailer and
       screenshots, so a new trailer, though marked visible, waits for Publish like the rest of the draft. It is in
