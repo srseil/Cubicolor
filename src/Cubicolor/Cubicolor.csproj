@@ -47,9 +47,13 @@
         </ItemGroup>
     </Target>
 
-    <!-- The game's data: levels and fonts, beside the executable. -->
+    <!-- The game's data: levels and fonts, beside the executable. PromptFont draws only Linux's symbols (macOS and
+         Windows take theirs from the system), so it goes with Linux builds alone, as the SPIR-V does. -->
+    <PropertyGroup>
+        <LinuxOnlyAssets Condition="!$([MSBuild]::IsOSPlatform('Linux'))">..\..\assets\fonts\PromptFont*</LinuxOnlyAssets>
+    </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\assets\**\*" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\..\assets\**\*" Exclude="$(LinuxOnlyAssets)" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
