@@ -181,7 +181,7 @@ needs. That leaves no asset pipeline for meshes, textures or sounds.
 | Key tile "+" | `tile.png`, 1536² | **Shader:** a rounded-plus signed distance field. Sharp at any size |
 | Exit top | `exit_tile.png`, 1536² | **Shader:** a rounded-square signed distance field |
 | Colouring effect | 30 mask frames at 2048² on a cube-net UV layout, stepped at 33 fps over 0.87 s. Paint rises up the sides in rounded "fingers", then closes over the top from the edges inward | **Shader, in object space:** one value per fragment, its distance along the surface from the bottom edge, offset by a smooth per-side finger profile and thresholded by time. Smooth instead of stepped, and needs no UV net. Matched against the old frames side by side |
-| Fonts | Vollkorn (OFL) | Kept |
+| Fonts | Vollkorn (OFL) | Kept; PromptFont (OFL) added for the Linux controls screen's symbols |
 | Sounds | 6 OGG, edited from Freesound recordings | **Synthesized at startup** (§4.1). The old ones are the reference |
 | Music | "Relaxing Piano Music" by Kevin MacLeod (CC BY 3.0), 24.8 min | **Ogg Vorbis** at quality 5, 25.6 MB, decoded by our own reader. Attribution stays in the credits |
 | GUI images | arrows, checkboxes | Drawn as vector shapes in the UI |
@@ -387,9 +387,17 @@ macOS-only and moves on its own.
     - Vulkan's clip space has y down; the viewport is flipped, so the matrices and shaders match Metal's and HLSL's.
     - A discrete GPU is preferred over an integrated one. `VULKAN_DEBUG=1` turns on the validation layer
       (`apt install vulkan-validationlayers`), as `MTL_DEBUG_LAYER` and `D3D11_DEBUG` do.
-16. **No symbol font on Linux** (decided 2026-12-02): no icon font is on every desktop, so the controls screen names
-    keys and controller buttons in text, as Windows would without Segoe's icons. Key labels come from the X server's
-    layout once there is a window; headless runs name them as a US keyboard prints them.
+16. **Symbols on Linux from PromptFont** (decided 2026-12-05, Stefan; replaces naming everything in text, decided
+    2026-12-02). No icon font is on every desktop, so the game ships PromptFont 1.16 (Shinmera, SIL OFL 1.1,
+    codeberg.org/shinmera/promptfont) in `assets/fonts`, whole (300 KB), and draws its glyphs through FreeType.
+    - Controller buttons follow the pad's maker, which evdev gives: Xbox letters, PlayStation shapes, Nintendo letters
+      in their own positions. Steam Input's virtual pad is an Xbox pad. The D-pad is PromptFont's plain one for every
+      pad: its Xbox D-pad marks the arm by a notch too small to see on a button.
+    - Each glyph is scaled so its ink is the height asked for, as SF Symbols and Segoe's icons fill theirs.
+    - Arrow keys show plain arrows. PromptFont draws Return, Tab, Shift and the like only as whole keycaps, so those
+      are named in text, as other keys are. Key labels come from the X server's layout once there is a window;
+      headless runs name them as a US keyboard prints them.
+    - The author asks for a credit; the OFL doesn't require one. Open whether the credits screen names it.
 17. **Linux: X11, ALSA, evdev, built on the laptop** (2026-12-02).
     - The window is X11 (XWayland under Wayland); the scale is `Xft.dpi` over 96, as GTK and Qt read it. Fullscreen is
       the window manager's (`_NET_WM_STATE_FULLSCREEN`); nothing changes the display mode.
