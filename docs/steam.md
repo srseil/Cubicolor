@@ -271,5 +271,6 @@ published; builds are separate, and only go live where they are set live.
     Rosetta fix, 27171146, merged as 27171193; the 32-bit depots keep their 2018 manifests. The announcement
     (`docs/announcement.md`, a Major Update event with the cover for English, which the other languages fall back
     to) was published the same day. Latin American Spanish carries the Spanish text: each supported language needs
-    a description, not only a title. The account that sets it live has had both since 2026-11-23, so the wait after a
+    a description, not only a title. Update visibility round 2 of 5 started the same day (Marketing &
+    Visibility), with the announcement's subtitles as its descriptions; round 1 was the 2018 controller update. The account that sets it live has had both since 2026-11-23, so the wait after a
     change to its security is over.
