@@ -180,8 +180,9 @@ published; builds are separate, and only go live where they are set live.
    Both are entered and wait unpublished since 2026-11-23 (the Publish tab's differences: "stats" and "common"):
    published, they'd list the languages for the old version too, which is English only. Until then Steam reports
    `english` to the game.
-8. Launch options: the one on the branch `test` gone. The Windows executable is named `cubicolor.win64.exe`
-   (`packaging/windows/package.sh`), so the others fit both the old and the new build.
+8. Launch options: the one on the branch `test` (`godot.x11.tools.64`) deleted and published on 2026-12-05. The
+   Windows executable is named `cubicolor.win64.exe` (`packaging/windows/package.sh`), so the four left fit both the
+   old and the new build.
 9. The 32-bit depots (454191, 454194) keep the old version (decided 2026-11-30, Stefan): Godot on Windows, Java on
    Linux. No build uploads them, so merging keeps what they hold, launch options and saves included. Valve ended
    Steam on 32-bit Windows in 2026. Check before the release that the merged build on `default` still lists them with
@@ -251,7 +252,11 @@ published; builds are separate, and only go live where they are set live.
     (WASD)", which turns a PlayStation pad into keys the game doesn't read; and Steam Input on for PlayStation, Nintendo
     Switch, Generic (DirectInput) and Future devices, not Xbox, which the game reads itself. Tested 2026-11-30 with a
     PlayStation pad on Windows through the local Gamepad template. It applies to every branch, so with the release:
-    whether the Java version handles a gamepad is unknown. Publishing it also publishes item 7's waiting changes.
+    whether the Java version handles a gamepad is unknown. Entered and published on 2026-12-05 (Stefan, untested on
+    macOS): there the game reads PlayStation and Nintendo pads itself through GameController, and whether Steam
+    Input on macOS hands it a pad it can read is unknown. Check it with a PlayStation pad on the Mac once the build is
+    on `default`; if it fails, untick PlayStation and Nintendo Switch, so that only Windows players need Steam
+    Input for those pads in their own settings.
 13. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
     and an Update Visibility Round. The account that sets it live has had both since 2026-11-23, so the wait after a
     change to its security is over.
