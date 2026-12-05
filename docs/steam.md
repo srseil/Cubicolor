@@ -163,8 +163,15 @@ published; builds are separate, and only go live where they are set live.
    2026-12-05, unpublished, with "developers only" still ticked: 10 MB and 10 files (Steamworks' minimums; the file is
    under 1 KB), the rule `progress.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, and the overrides
    WinAppDataRoaming to MacAppSupport on macOS and to LinuxXdgDataHome on Linux, with no path added. The 2016 rule and
-   its macOS override were edited into these, so none is left. For the release: untick "developers only", and tick
-   Steam Cloud under the store page's supported features.
+   its macOS override were edited into these, so none is left. Published with the Steamworks settings on 2026-12-05,
+   still for developers only. Tested the same day on macOS, from the beta started by Steam, on an account that owns
+   the game (Steam's console: `testappcloudpaths 454190` and `set_spew_level 4 4`, again after each restart of
+   Steam): on exit Steam found `~/Library/Application Support/Cubicolor/progress.txt` through the override and uploaded
+   it, and nothing else; with that file and Steam's `remotecache.vdf` for the game moved away, as on a new machine,
+   Steam downloaded it at the next start and the game showed the progress. Steam leaves a `steam_autocloud.vdf` of its
+   own in the folder. A conflict prompt at start about the controller layout is Steam Input's own cloud (app 241100),
+   not the game's. Windows and Linux are untested. For the release: untick "developers only", and tick Steam Cloud
+   under the store page's supported features.
 
 ### For the release
 
@@ -182,8 +189,10 @@ published; builds are separate, and only go live where they are set live.
    64-bit systems, and so are the two Windows launch options, so a 64-bit system never installs or offers the old
    version beside the new one. The one Linux launch option, `Cubicolor`, serves both architectures, so the new Linux
    executable keeps that name.
-10. The store page (Edit Store Page). Saved changes stay a draft until Publish, which sends the whole draft at once,
-    so while it holds the new page nothing else on the store page is published. As read on 2026-11-23:
+10. The store page (Edit Store Page). Saved changes stay a draft until Publish, which sends the whole draft at once.
+    **Published on 2026-12-05** and checked on the live page, while `default` still delivers the 2016 build. The
+    Steamworks settings were published the same day: the achievements' translations, the base languages (item 7) and
+    Cloud for developers only. As read on 2026-11-23:
     - **Description:** English only, from 2016, and it says 50 levels; the game has 48. The corrected text and its
       translations are in `docs/store-texts.md`, and saved in the store page draft on 2026-11-23 (Spanish in both
       Spanish fields), not published.
