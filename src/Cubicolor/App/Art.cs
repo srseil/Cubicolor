@@ -190,7 +190,8 @@ internal sealed class Art(GameContext context, Text text, string solutions, Acti
         Begin(Palette.Background);
         BoardView board = Board(level, 0.45);
         var (min, max) = board.Bounds();
-        var area = new Rect(width * 0.5f, height * 0.06f, width * 0.44f, height * 0.88f);
+        // The library crops the hero's top and bottom to fit its window, so the board keeps to the middle band.
+        var area = new Rect(width * 0.5f, height * 0.2f, width * 0.44f, height * 0.6f);
         (_scene.View, _scene.Projection) = CameraFit.FitInto(min, max, area, new Vector2(width, height), CameraFit.Forward);
         board.Draw(_scene);
         Write(directory, name, Render(width, height), width, height, opaque: true);
