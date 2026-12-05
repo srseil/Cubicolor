@@ -122,8 +122,9 @@ libraries. Their save files are byte for byte the ones in `packaging/steam/legac
 **A build that leaves depots out** is merged, when set live, into the build already on that branch: its depots replace
 those, the others stay as they were (the preview Steamworks shows before "set live" lists each depot's manifest
 before and after). So each platform can be uploaded from its own machine: `app_454190_windows.vdf` and
-`old_454190_windows.vdf` carry only Windows (2026-11-30: on `beta` 27038736, the new macOS and Windows builds and
-the old 32-bit Windows and Linux; on `legacy` 27038754, the 2018 build with the macOS and Windows saves protected).
+`old_454190_windows.vdf` carry only Windows, `app_454190_linux.vdf` only Linux (2026-12-05: on `beta` 27168621, the
+new macOS, Windows and 64-bit Linux builds and the old 32-bit Windows and Linux; on `legacy` 27038754, the 2018 build
+with the macOS and Windows saves protected).
 **Before any build goes to `default`:** read in Steamworks which depots the merged build holds.
 
 ## Left to do in Steamworks
