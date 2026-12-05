@@ -61,6 +61,8 @@ dotnet test --filter-class Cubicolor.Tests.PuzzleTests
 - Every level's solution is recorded in `tests/Cubicolor.Tests/Fixtures/solutions.txt` and replayed by the
   tests. `CUBICOLOR_SOLVE=check dotnet test` searches all 48 again (about two minutes);
   `CUBICOLOR_SOLVE=record` also rewrites the file.
+- On Linux, `CUBICOLOR_UINPUT=1 dotnet test` also plays virtual PlayStation and Xbox pads through uinput (other
+  programs see them for a moment, hence the switch).
 - **Visual checks run headless** (offscreen rendering to a file), never in a window on Stefan's screen,
   unless he asks to see something. Look at every screenshot before calling a visual check passed.
 

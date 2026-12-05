@@ -181,7 +181,7 @@ needs. That leaves no asset pipeline for meshes, textures or sounds.
 | Key tile "+" | `tile.png`, 1536² | **Shader:** a rounded-plus signed distance field. Sharp at any size |
 | Exit top | `exit_tile.png`, 1536² | **Shader:** a rounded-square signed distance field |
 | Colouring effect | 30 mask frames at 2048² on a cube-net UV layout, stepped at 33 fps over 0.87 s. Paint rises up the sides in rounded "fingers", then closes over the top from the edges inward | **Shader, in object space:** one value per fragment, its distance along the surface from the bottom edge, offset by a smooth per-side finger profile and thresholded by time. Smooth instead of stepped, and needs no UV net. Matched against the old frames side by side |
-| Fonts | Vollkorn (OFL) | Kept; PromptFont (OFL) added for the Linux controls screen's symbols |
+| Fonts | Vollkorn (OFL) | Kept; PromptFont (OFL) added for Linux's controls screen symbols, in Linux builds only |
 | Sounds | 6 OGG, edited from Freesound recordings | **Synthesized at startup** (§4.1). The old ones are the reference |
 | Music | "Relaxing Piano Music" by Kevin MacLeod (CC BY 3.0), 24.8 min | **Ogg Vorbis** at quality 5, 25.6 MB, decoded by our own reader. Attribution stays in the credits |
 | GUI images | arrows, checkboxes | Drawn as vector shapes in the UI |
@@ -397,7 +397,9 @@ macOS-only and moves on its own.
     - Arrow keys show plain arrows. PromptFont draws Return, Tab, Shift and the like only as whole keycaps, so those
       are named in text, as other keys are. Key labels come from the X server's layout once there is a window;
       headless runs name them as a US keyboard prints them.
-    - The author asks for a credit; the OFL doesn't require one. Open whether the credits screen names it.
+    - It goes with Linux builds alone (`Cubicolor.csproj`), as the SPIR-V does.
+    - Not in the credits screen (Stefan, 2026-12-05): the author asks for a credit, but the OFL doesn't require one,
+      and the credits stay as they are on every system. Its licence ships beside it.
 17. **Linux: X11, ALSA, evdev, built on the laptop** (2026-12-02).
     - The window is X11 (XWayland under Wayland); the scale is `Xft.dpi` over 96, as GTK and Qt read it. Fullscreen is
       the window manager's (`_NET_WM_STATE_FULLSCREEN`); nothing changes the display mode.
