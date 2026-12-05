@@ -8,7 +8,8 @@
 # The Steam library comes from the Steamworks SDK in packaging/steam/sdk (docs/steam.md), or from where STEAM_SDK says;
 # without one the game runs without Steam.
 #
-# The executable needs the glibc of the machine it was built on, or newer (docs/port-plan.md §9.17).
+# The executable needs the glibc of the machine it was built on, or newer; 2.34 is the floor decided on
+# (docs/port-plan.md §9.17), so a build that needs more fails here.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -35,6 +36,12 @@ if [ -n "$library" ]; then
     "$game/Cubicolor" --check-steam
 fi
 
-echo "Needs glibc $(objdump -T "$game/Cubicolor" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | cut -d_ -f2) or newer"
+floor=2.34
+glibc=$(objdump -T "$game/Cubicolor" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1 | cut -d_ -f2)
+echo "Needs glibc $glibc or newer"
+if [ "$(printf '%s\n%s\n' "$floor" "$glibc" | sort -V | tail -1)" != "$floor" ]; then
+    echo "glibc $glibc is newer than the floor, $floor: build on an older system" >&2
+    exit 1
+fi
 ls -la "$game"
 echo "Built $game"
