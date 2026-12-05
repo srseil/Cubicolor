@@ -41,6 +41,12 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   started from Steam with the six levels and both volumes, and only read the files. Back on `legacy`, Steam left them
   alone too, and the old version showed its six levels (it never read its settings back). The overlay needed a fix: it
   draws when a frame is presented, and an idle menu presented none.
+- **The update keeps the saves, on Linux** (2026-12-05, Steam from Ubuntu's snap): from the 2016 build with three
+  levels solved and music and sound at 60, the new version on the beta started from Steam with the three levels and the
+  imported settings, and Steam's overlay opened over it. Going back to 2752730 reset both files, as on macOS; the
+  protected copy of the Linux depots (`old_454190_linux.vdf`, downloaded with Steam's console on Linux, which keeps the
+  executable flags) is for the way back. Snap Steam starts the game in Steam Runtime 2 (soldier), whose container
+  takes the system's glibc when that is newer.
 - **Without a ticked box for 64-bit macOS, Steam doesn't install the game on a current macOS.** The one for Intel is
   ticked since 2026-11-22, which holds for the old version too (it runs under Rosetta).
 - **Steam starts the universal app as x86-64** on Apple silicon, under Rosetta, though Steam itself runs natively;
