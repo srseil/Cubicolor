@@ -160,6 +160,13 @@ public sealed class LinuxPlatformTests
             Assert.True(renderer.Draw(scene, [], []));
             size = (90, 60);
             Assert.True(renderer.Draw(scene, [], []));
+            // Larger than the window, as X11's size is for a moment while the window is made smaller: the swap chain
+            // takes the surface's size, and the frame is copied into no more than that.
+            size = (300, 150);
+            Assert.True(renderer.Draw(scene, [], []));
+            Assert.True(renderer.Draw(scene, [], []));
+            size = (90, 60);
+            Assert.True(renderer.Draw(scene, [], []));
             Assert.Equal(new byte[] { 0, 255, 0, 255 }, renderer.ReadPixels()[..4]);
             Assert.True(renderer.ShowAgain());
             Assert.True(renderer.ShowAgain());

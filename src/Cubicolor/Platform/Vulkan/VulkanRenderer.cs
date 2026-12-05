@@ -52,7 +52,10 @@ internal sealed unsafe class VulkanRenderer : IRenderer
     private ulong _swapchain;
     private ulong[] _swapImages = [], _presentSemaphores = [];
     private int _swapFormat;
+    // The images' size, and the window's size they were made for: the surface can give another (smaller while a
+    // resize is under way, as X11's size lags the surface's), and copying past the images' edge loses the device.
     private uint _swapWidth, _swapHeight;
+    private int _swapForWidth, _swapForHeight;
     private bool _swapStale;
 
     private int _frameIndex;
@@ -862,7 +865,7 @@ internal sealed unsafe class VulkanRenderer : IRenderer
         index = 0;
         for (int attempt = 0; attempt < 2; attempt++)
         {
-            if (_swapchain == 0 || _swapStale || _swapWidth != (uint) width || _swapHeight != (uint) height)
+            if (_swapchain == 0 || _swapStale || _swapForWidth != width || _swapForHeight != height)
                 if (!CreateSwapchain(width, height)) return false;
             uint i;
             int result = vkAcquireNextImageKHR(_device, _swapchain, ulong.MaxValue, acquired, 0, &i);
@@ -934,7 +937,7 @@ internal sealed unsafe class VulkanRenderer : IRenderer
             Check(vkCreateSemaphore(_device, &semaphoreInfo, null, &semaphore), "vkCreateSemaphore");
             _presentSemaphores[s] = semaphore;
         }
-        (_swapFormat, _swapWidth, _swapHeight, _swapStale) = (chosen.Format, (uint) width, (uint) height, false);
+        (_swapFormat, _swapWidth, _swapHeight, _swapForWidth, _swapForHeight, _swapStale) = (chosen.Format, w, h, width, height, false);
         Log.Info(FormattableString.Invariant($"Swap chain: {w}x{h}, {count} images, format {chosen.Format}, present mode {mode}"));
         return true;
     }
