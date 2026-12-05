@@ -42,7 +42,8 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   sound at 60, switching to the beta left `progress.bin` and `project.godot` byte for byte as they were; the new version
   started from Steam with the six levels and both volumes, and only read the files. Back on `legacy`, Steam left them
   alone too, and the old version showed its six levels (it never read its settings back). The overlay needed a fix: it
-  draws when a frame is presented, and an idle menu presented none.
+  draws when a frame is presented, and an idle menu presented none. macOS needed the same fix (2026-12-05): Steam
+  inserts `gameoverlayrenderer.dylib`, which hooks Metal's `presentDrawable:`.
 - **The update keeps the saves, on Linux** (2026-12-05, Steam from Ubuntu's snap): from the 2016 build with three
   levels solved and music and sound at 60, the new version on the beta started from Steam with the three levels and the
   imported settings, and Steam's overlay opened over it. Going back to 2752730 reset both files, as on macOS; the
@@ -153,7 +154,8 @@ published; builds are separate, and only go live where they are set live.
    protected copy of the 2018 build.
 4. Upload (`Preview` `0`), set the build live on the new branch, and check which depots it holds.
 5. Done on macOS (2026-11-22), Windows (2026-11-30) and Linux (2026-12-05), with the protected copy on the way back;
-   the overlay works on all three, and an achievement is granted on all three.
+   the overlay works on all three (on macOS since build 27170693, 2026-12-05: before it, the overlay opened unseen
+   over an idle menu and held the controls until it closed), and an achievement is granted on all three.
 6. Steam Cloud, for `progress.txt` only (decided 2026-12-05, Stefan): `settings.txt` stays on each machine, as it
    holds what belongs to one (fullscreen, VSync, volumes, keys), syncing it would bring Steam's conflict prompt with
    every change on two machines, and without it a new machine still imports the old version's settings once. The
