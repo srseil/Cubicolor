@@ -70,6 +70,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         if (OperatingSystem.IsWindows()) Win32.AttachParentConsole();
+        string? rosetta = Rosetta.LeaveIfTranslated(args);
         bool headless = false;
         string? script = null, level = null, dataDir = null, captureAudio = null, record = null, art = null, playthrough = null;
         bool perf = false;
@@ -150,7 +151,8 @@ internal static class Program
             if (severity >= LogLevel.Warn) problems.Add(message);
         }, LogLevel.Info);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error($"Crashed: {e.ExceptionObject}");
-        if (logFile != null) Log.Info(LogFile.Machine(MenuScreen.Version));
+        Log.Info(LogFile.Machine(MenuScreen.Version));
+        if (rosetta != null) Log.Warn(rosetta);
 
         SaveStore saves = SaveStore.Load(locations);
         foreach (string source in saves.Sources) Log.Info($"Loaded {source}");
