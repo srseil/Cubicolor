@@ -53,7 +53,7 @@
         <LinuxOnlyAssets Condition="!$([MSBuild]::IsOSPlatform('Linux'))">..\..\assets\fonts\PromptFont*</LinuxOnlyAssets>
     </PropertyGroup>
     <ItemGroup>
-        <None Include="..\..\assets\**\*" Exclude="$(LinuxOnlyAssets)" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+        <None Include="..\..\assets\**\*" Exclude="$(LinuxOnlyAssets);..\..\assets\**\.DS_Store" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
     <ItemGroup>
