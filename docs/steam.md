@@ -154,17 +154,17 @@ published; builds are separate, and only go live where they are set live.
 4. Upload (`Preview` `0`), set the build live on the new branch, and check which depots it holds.
 5. Done on macOS (2026-11-22), Windows (2026-11-30) and Linux (2026-12-05), with the protected copy on the way back;
    the overlay works on all three, and an achievement is granted on all three.
-6. Steam Cloud, with "Enable cloud support for developers only" first: a quota and a number of files; `progress.txt`
-   and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, with root overrides to MacAppSupport and
-   LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced. `settings.txt` carries fullscreen and
-   VSync along with the volumes and keys; synced anyway. **With the release, not before** (decided 2026-11-30, Stefan):
-   Cloud settings only take effect when published, even for developers only, and publishing takes everything pending
-   with it, item 7's languages included. Test it on the beta just before `default` changes. Entered on 2026-12-05,
-   unpublished, with "developers only" still ticked: 10 MB and 10 files (Steamworks' minimums; the two files are under
-   1 KB), the rules `progress.txt` and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, and the
-   overrides WinAppDataRoaming to MacAppSupport on macOS and to LinuxXdgDataHome on Linux, with no path added. The 2016
-   rule and its macOS override were edited into these, so none is left. For the release: untick "developers only",
-   and tick Steam Cloud under the store page's supported features.
+6. Steam Cloud, for `progress.txt` only (decided 2026-12-05, Stefan): `settings.txt` stays on each machine, as it
+   holds what belongs to one (fullscreen, VSync, volumes, keys), syncing it would bring Steam's conflict prompt with
+   every change on two machines, and without it a new machine still imports the old version's settings once. The
+   language follows Steam's anyway. `log.txt` is not synced. **With the release, not before** (decided 2026-11-30,
+   Stefan): Cloud settings only take effect when published, even for developers only, and publishing takes everything
+   pending with it, item 7's languages included. Test it on the beta just before `default` changes. Entered on
+   2026-12-05, unpublished, with "developers only" still ticked: 10 MB and 10 files (Steamworks' minimums; the file is
+   under 1 KB), the rule `progress.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, and the overrides
+   WinAppDataRoaming to MacAppSupport on macOS and to LinuxXdgDataHome on Linux, with no path added. The 2016 rule and
+   its macOS override were edited into these, so none is left. For the release: untick "developers only", and tick
+   Steam Cloud under the store page's supported features.
 
 ### For the release
 

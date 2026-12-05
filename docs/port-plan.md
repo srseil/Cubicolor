@@ -331,7 +331,8 @@ macOS-only and moves on its own.
 4. **Vulkan SDK at build time** (decided 2026-10-23).
 5. **Order: macOS first.** Windows and Linux follow on Stefan's dual-boot laptop. There is no Steam
    Deck. GitHub Actions comes later.
-6. **Steam Cloud on**, through Auto-Cloud (decided 2026-10-23).
+6. **Steam Cloud on**, through Auto-Cloud (decided 2026-10-23), for `progress.txt` only: the settings stay on each
+   machine (decided 2026-12-05; `docs/steam.md` item 6).
 7. **The branch change is on GitHub** (pushed 2026-10-25): `master` is the C# port, `libgdx` the Java
    version, `godot` the Godot one.
 8. **Open: which shipped sound came from which recording** (§4.1). Only matters if synthesis falls short.
