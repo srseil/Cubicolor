@@ -25,12 +25,13 @@ internal sealed unsafe partial class EvdevPads : IDisposable
     private const int AbsX = 0x00, AbsY = 0x01, AbsHat0X = 0x10, AbsHat0Y = 0x11;
     private const ushort Sony = 0x054c, Nintendo = 0x057e;
 
-    private sealed class Pad(string path, int fd, string name, bool positional, Axis x, Axis y)
+    private sealed class Pad(string path, int fd, string name, PadFamily family, Axis x, Axis y)
     {
         public string Path { get; } = path;
         public int Fd { get; } = fd;
         public string Name { get; } = name;
-        public bool Positional { get; } = positional;   // face buttons by position (PlayStation, Nintendo), not Xbox letters
+        public PadFamily Family { get; } = family;
+        public bool Positional => Family != PadFamily.Xbox;   // face buttons by position (PlayStation, Nintendo), not Xbox letters
         public (int Min, int Max) RangeX { get; } = (x.Min, x.Max);
         public (int Min, int Max) RangeY { get; } = (y.Min, y.Max);
         public GamepadButtons Buttons;
@@ -64,6 +65,10 @@ internal sealed unsafe partial class EvdevPads : IDisposable
             ushort.TryParse(text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? text[2..] : text,
                 System.Globalization.NumberStyles.HexNumber, null, out value);
     }
+
+    // Who made the pad in use, by whose marks its buttons are shown; Xbox's without one. Steam Input's virtual pad
+    // is an Xbox pad, whatever it stands in for.
+    public PadFamily Family => _current?.Family ?? PadFamily.Xbox;
 
     public GamepadState Read()
     {
@@ -152,7 +157,8 @@ internal sealed unsafe partial class EvdevPads : IDisposable
         byte* name = stackalloc byte[128];
         new Span<byte>(name, 128).Clear();
         ioctl(fd, Ioc(0x06, 127), name);
-        return new Pad(path, fd, Marshal.PtrToStringUTF8((IntPtr) name) ?? "?", id[1] is Sony or Nintendo, Range(fd, AbsX), Range(fd, AbsY));
+        PadFamily family = id[1] switch { Sony => PadFamily.PlayStation, Nintendo => PadFamily.Nintendo, _ => PadFamily.Xbox };
+        return new Pad(path, fd, Marshal.PtrToStringUTF8((IntPtr) name) ?? "?", family, Range(fd, AbsX), Range(fd, AbsY));
     }
 
     private static bool Has(byte* bits, int code) => (bits[code / 8] & (1 << (code % 8))) != 0;

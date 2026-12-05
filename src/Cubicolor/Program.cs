@@ -57,13 +57,13 @@ internal static class Program
     private sealed record Host(SaveLocations.Platform Saves, Func<Func<(int Width, int Height)>, IRenderer> Offscreen, IFontLoader Fonts,
                                Func<string, float, GlyphInk?>? Symbols, Func<Key, string> KeyName, Func<Key, string?> KeySymbol);
 
-    // Linux has no symbol font every desktop ships, so its controls screen names keys and buttons in text.
+    // Linux has no symbol font every desktop ships, so its symbols come from PromptFont in the game's own fonts.
     private static readonly Host Native = OperatingSystem.IsWindows()
         ? new(SaveLocations.Platform.Windows, size => new D3D11Renderer(IntPtr.Zero, size, vsync: false), new DirectWriteFontLoader(),
             SegoeSymbols.Rasterize, ScanCodes.Name, SegoeSymbols.For)
         : OperatingSystem.IsLinux()
         ? new(SaveLocations.Platform.Linux, size => new VulkanRenderer(IntPtr.Zero, 0, size, vsync: false), new FreeTypeFontLoader(),
-            null, LinuxKeys.Name, _ => null)
+            (name, pixels) => PromptSymbols.Rasterize(Path.Combine(AssetsDirectory(), "fonts"), name, pixels), LinuxKeys.Name, PromptSymbols.For)
         : new(SaveLocations.Platform.MacOS, size => new MetalRenderer(IntPtr.Zero, size, vsync: false), new CoreTextFontLoader(),
             SymbolImages.Rasterize, KeyCodes.Name, KeyCodes.Symbol);
 

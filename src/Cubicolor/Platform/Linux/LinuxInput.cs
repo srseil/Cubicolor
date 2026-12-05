@@ -39,6 +39,7 @@ internal sealed unsafe class LinuxInput : IInput, IDisposable
     public Vector2 MousePosition => _mousePosition;
     public float ScrollDelta => _scrollDelta;
     public GamepadState Gamepad => _gamepad;
+    public IReadOnlyList<string> SymbolsFor(GamepadButtons button) => PromptSymbols.For(button, _pads?.Family ?? PadFamily.Xbox);
 
     public void Poll()
     {

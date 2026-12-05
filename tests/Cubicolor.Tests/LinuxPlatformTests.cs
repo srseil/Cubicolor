@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Cubicolor.Platform;
@@ -173,6 +175,33 @@ public sealed class LinuxPlatformTests
         }
         using (var renderer = new VulkanRenderer(window.Display, window.Handle, () => size, vsync: true))
             Assert.True(renderer.Draw(new Scene(), [], []));
+    }
+
+    [Fact]
+    public void Every_controller_and_arrow_key_symbol_draws_from_PromptFont_at_the_size_asked()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Linux only");
+        string fonts = Repo.Assets("fonts");
+        var names = new List<string>();
+        foreach (PadFamily family in Enum.GetValues<PadFamily>())
+            foreach (GamepadButtons button in new[] { GamepadButtons.South, GamepadButtons.East, GamepadButtons.West, GamepadButtons.North,
+                         GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Menu, GamepadButtons.Options,
+                         GamepadButtons.Up, GamepadButtons.Down, GamepadButtons.Left, GamepadButtons.Right })
+            {
+                IReadOnlyList<string> symbols = PromptSymbols.For(button, family);
+                Assert.Single(symbols);
+                names.Add(symbols[0]);
+            }
+        foreach (Key key in new[] { Key.Up, Key.Down, Key.Left, Key.Right }) names.Add(PromptSymbols.For(key)!);
+        Assert.Null(PromptSymbols.For(Key.Escape));
+
+        foreach (string name in names.Distinct())
+        {
+            GlyphInk? ink = PromptSymbols.Rasterize(fonts, name, 24);
+            Assert.True(ink != null, name);
+            Assert.InRange(ink.Height, name.StartsWith("icon-arrow-") ? 16 : 22, name.StartsWith("icon-arrow-") ? 20 : 26);
+        }
+        Assert.Null(PromptSymbols.Rasterize(fonts, "no-such-symbol", 24));
     }
 
     [Fact]
