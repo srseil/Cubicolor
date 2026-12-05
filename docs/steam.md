@@ -187,18 +187,16 @@ published; builds are separate, and only go live where they are set live.
       not ticked: Steamworks asks for both Spanish variants only when each has its own translation, and ours is
       Spain's. Its description field still holds the Spanish text, and the depot's base languages still give Latin
       American players the Spanish table in the game (step 7).
-    - **System requirements:** the live page reads Vista and OpenGL ES 3.0. The draft has held minimums since
-      2026-11-23, English only (Steam shows English where a language has none), from the macOS build alone: Windows 10
-      (64-bit), x64, Direct3D 11; macOS 12, Apple Silicon or Intel; Ubuntu 22.04 or similar (64-bit), x64, Vulkan;
-      512 MB memory and 100 MB disk on each. The ports measured more since, so the draft is to be brought in line with
-      this table (2026-11-30; the memory measured on Windows at 1920×1080, about 140 MB at most, so 1 GB leaves
-      plenty):
+    - **System requirements:** the live page reads Vista and OpenGL ES 3.0. The draft holds the minimums in this
+      table since 2026-12-05 (first entered 2026-11-23 from the macOS build alone), English only (Steam shows English
+      where a language has none). The memory is 512 MB: over the whole playthrough at 1920×1080 the game peaks at
+      158 MB on macOS, about 140 MB on Windows and 218 MB on Linux.
 
       | | Windows | macOS | Linux |
       |---|---|---|---|
       | OS | Windows 10 version 1703 or later, 64-bit | macOS 12 Monterey or later | 64-bit, glibc 2.34 or later (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3) |
       | Processor | 64-bit, with SSE4.2 (Intel since 2008, AMD since 2011) | Apple silicon or Intel | As Windows |
-      | Memory | 1 GB RAM | 1 GB RAM | 1 GB RAM |
+      | Memory | 512 MB RAM | 512 MB RAM | 512 MB RAM |
       | Graphics | Direct3D 10 class (feature level 10.0) | Any Mac that runs macOS 12 (Metal) | Vulkan 1.3 (Mesa 22 or NVIDIA 510 and later) |
       | DirectX | Version 11 | | |
       | Storage | 100 MB | 100 MB | 100 MB |
