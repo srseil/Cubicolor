@@ -45,7 +45,8 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   levels solved and music and sound at 60, the new version on the beta started from Steam with the three levels and the
   imported settings, and Steam's overlay opened over it. Going back to 2752730 reset both files, as on macOS; the
   protected copy of the Linux depots (`old_454190_linux.vdf`, downloaded with Steam's console on Linux, which keeps the
-  executable flags) is for the way back. Snap Steam starts the game in Steam Runtime 2 (soldier), whose container
+  executable flags) is for the way back: from the 2016 build with three levels and both volumes at 70, through the
+  beta, to `legacy`, Steam left both files as they were, and the old version showed its levels and volumes. Snap Steam starts the game in Steam Runtime 2 (soldier), whose container
   takes the system's glibc when that is newer.
 - **Without a ticked box for 64-bit macOS, Steam doesn't install the game on a current macOS.** The one for Intel is
   ticked since 2026-11-22, which holds for the old version too (it runs under Rosetta).
@@ -84,7 +85,7 @@ packaging/steam/content.sh artifacts/macos/Cubicolor.app artifacts/windows/Cubic
 
 Linux is packaged on the laptop too (Ubuntu), with the SDK in `packaging/steam/sdk`, and its folder
 (`artifacts/linux/Cubicolor`: `Cubicolor`, `libsteam_api.so`, `assets`) laid out with the others in the same way. The
-Linux depot (`depot_454195_linux.vdf`) joins `app_454190.vdf` once that port has been played and checked.
+Linux depot (`depot_454195_linux.vdf`) is in `app_454190.vdf` since 2026-12-05, once that port was played and checked.
 
 ```bash
 packaging/linux/package.sh
@@ -149,9 +150,8 @@ published; builds are separate, and only go live where they are set live.
 3. On the Builds page, "Create new app branch", twice: one for the new build, with a password, and one for the
    protected copy of the 2018 build.
 4. Upload (`Preview` `0`), set the build live on the new branch, and check which depots it holds.
-5. Done on macOS (2026-11-22) and Windows (2026-11-30), with the protected copy on the way back; the overlay works on
-   both. On Linux: install the public build, solve some levels, switch to the branch, check the progress and settings,
-   play, switch back. Start it from the library; look at the overlay and at an achievement being granted.
+5. Done on macOS (2026-11-22), Windows (2026-11-30) and Linux (2026-12-05), with the protected copy on the way back;
+   the overlay works on all three. Not yet seen on Linux: an achievement being granted.
 6. Steam Cloud, with "Enable cloud support for developers only" first: a quota and a number of files; `progress.txt`
    and `settings.txt` in `Cubicolor` under WinAppDataRoaming, cross-platform, with root overrides to MacAppSupport and
    LinuxXdgDataHome; the old `savestates` rule gone. `log.txt` is not synced. `settings.txt` carries fullscreen and

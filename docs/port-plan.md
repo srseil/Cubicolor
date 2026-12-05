@@ -456,3 +456,8 @@ macOS-only and moves on its own.
   packaged executable passes the headless `--playthrough`; the swap chain is tested on a window that is never shown.
   Not yet checked by a person: the game in a window (input, fullscreen, HiDPI, sound, a controller). Open: the
   Steamworks SDK on the laptop for `--check-steam`, the migration test, the oldest glibc (§9.17).
+- 2026-12-05: **the migration test passes on Linux,** on real Steam (Ubuntu's snap): 2016 build, beta, and back to the
+  protected copy, now on `legacy` for Linux too (`docs/steam.md`). Played in a window by Stefan: resizing (a lost
+  device and a black flicker fixed), fullscreen, an Xbox controller, Steam's overlay. The controls screen's symbols
+  come from PromptFont (§9.16); a PlayStation pad is checked through a virtual one made with uinput. `--check-steam`
+  passes with SDK 1.65. Open: an achievement granted on Linux, the oldest glibc (§9.17).
