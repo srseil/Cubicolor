@@ -461,5 +461,6 @@ macOS-only and moves on its own.
 - 2026-12-05: **the migration test passes on Linux,** on real Steam (Ubuntu's snap): 2016 build, beta, and back to the
   protected copy, now on `legacy` for Linux too (`docs/steam.md`). Played in a window by Stefan: resizing (a lost
   device and a black flicker fixed), fullscreen, an Xbox controller, Steam's overlay. The controls screen's symbols
-  come from PromptFont (§9.16); a PlayStation pad is checked through a virtual one made with uinput. `--check-steam`
+  come from PromptFont (§9.16). Also by Stefan: a PlayStation pad, fractional scaling, an external monitor (leaving
+  fullscreen, the window now stays on the monitor it was fullscreen on, which Mutter alone doesn't do). `--check-steam`
   passes with SDK 1.65, and `--achievement` grants and clears one through Steam. glibc 2.34 stays the floor (§9.17).
