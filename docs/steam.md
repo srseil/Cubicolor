@@ -179,9 +179,8 @@ published; builds are separate, and only go live where they are set live.
 
 7. Base languages on the Manage Depots page: the ten, and Latin American Spanish, which reads the Spanish table.
    The store page's languages and texts are set apart from them, and the achievements' under Achievement Localization.
-   Both are entered and wait unpublished since 2026-11-23 (the Publish tab's differences: "stats" and "common"):
-   published, they'd list the languages for the old version too, which is English only. Until then Steam reports
-   `english` to the game.
+   Both were entered on 2026-11-23 (the Publish tab's differences: "stats" and "common") and published with the
+   Steamworks settings on 2026-12-05; they list the languages for the old version too, which is English only.
 8. Launch options: the one on the branch `test` (`godot.x11.tools.64`) deleted and published on 2026-12-05. The
    Windows executable is named `cubicolor.win64.exe` (`packaging/windows/package.sh`), so the four left fit both the
    old and the new build.
