@@ -106,7 +106,7 @@ Steam from Ubuntu's snap runs its games with `~/snap/steam/common` as their home
 `~/snap/steam/common/.local/share/Cubicolor` rather than `~/.local/share/Cubicolor`.
 
 The Linux executable needs the glibc it was built against, or newer (`package.sh` prints which; 2.34 from Ubuntu
-26.04). Steam runs a native game on the system's own libraries unless Steamworks sets it to a Steam Linux Runtime
+26.04, the floor decided on: a build that needs more isn't uploaded). Steam runs a native game on the system's own libraries unless Steamworks sets it to a Steam Linux Runtime
 container, so the game's "Linux runtime" stays the default (`docs/port-plan.md` §9.17).
 
 Then, in `packaging/steam`, with the SDK's `steamcmd`, which needs `chmod +x` once for it and `steamcmd.sh` (it asks for

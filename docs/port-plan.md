@@ -408,10 +408,12 @@ macOS-only and moves on its own.
     - Controllers through evdev: a device with the south face button and a left stick. The Xbox driver and Steam's
       virtual pad report X and Y swapped against the kernel's position names; PlayStation and Nintendo pads follow
       them. Steam Input's real pads are left out as `SDL_GAMECONTROLLER_IGNORE_DEVICES` names them.
-    - **Open: the oldest glibc.** NativeAOT links against the build machine's glibc: built on Ubuntu 26.04 the game
-      needs glibc 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 and newer), which Steam's default for a native
-      game (the system's own libraries) meets. Steam Linux Runtime 3.0 (glibc 2.31) does not; building in an older
-      container (the Steam Runtime's SDK image, through podman) would lower it, if it is wanted.
+    - **glibc 2.34 or newer** (decided 2026-12-05, Stefan). NativeAOT links against the build machine's glibc: built
+      on Ubuntu 26.04 the game needs 2.34 (Ubuntu 22.04, Debian 12, Fedora 35, SteamOS 3 and newer), which Steam's
+      default for a native game (the system's own libraries) meets. Inside a Steam Linux Runtime container (soldier,
+      glibc 2.31, as snap Steam starts it) it runs too, as the container takes the system's newer glibc. Building in
+      an older container to reach older systems is not done. `package.sh` prints what a build needs; a release
+      checks it is still 2.34.
 
 ## 10. Where it stands
 
@@ -460,4 +462,4 @@ macOS-only and moves on its own.
   protected copy, now on `legacy` for Linux too (`docs/steam.md`). Played in a window by Stefan: resizing (a lost
   device and a black flicker fixed), fullscreen, an Xbox controller, Steam's overlay. The controls screen's symbols
   come from PromptFont (§9.16); a PlayStation pad is checked through a virtual one made with uinput. `--check-steam`
-  passes with SDK 1.65. Open: an achievement granted on Linux, the oldest glibc (§9.17).
+  passes with SDK 1.65. glibc 2.34 stays the floor (§9.17). Open: an achievement granted on Linux.
