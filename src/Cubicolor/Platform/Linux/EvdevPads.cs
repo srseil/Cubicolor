@@ -25,16 +25,18 @@ internal sealed unsafe partial class EvdevPads : IDisposable
     private const int AbsX = 0x00, AbsY = 0x01, AbsHat0X = 0x10, AbsHat0Y = 0x11;
     private const ushort Sony = 0x054c, Nintendo = 0x057e;
 
-    private sealed class Pad(string path, int fd, string name, bool positional, (int Min, int Max) x, (int Min, int Max) y)
+    private sealed class Pad(string path, int fd, string name, bool positional, Axis x, Axis y)
     {
         public string Path { get; } = path;
         public int Fd { get; } = fd;
         public string Name { get; } = name;
         public bool Positional { get; } = positional;   // face buttons by position (PlayStation, Nintendo), not Xbox letters
-        public (int Min, int Max) RangeX { get; } = x;
-        public (int Min, int Max) RangeY { get; } = y;
+        public (int Min, int Max) RangeX { get; } = (x.Min, x.Max);
+        public (int Min, int Max) RangeY { get; } = (y.Min, y.Max);
         public GamepadButtons Buttons;
-        public int HatX, HatY, StickX, StickY;
+        public int HatX, HatY;
+        // Where the stick is when the pad is opened, not 0: for a stick from 0 to 65535 that would be pushed to a corner.
+        public int StickX = x.Value, StickY = y.Value;
     }
 
     private readonly List<Pad> _pads = [];
@@ -158,10 +160,12 @@ internal sealed unsafe partial class EvdevPads : IDisposable
     // _IOC(_IOC_READ, 'E', number, size)
     private static nuint Ioc(int number, int size) => (nuint) (2u << 30 | (uint) size << 16 | 'E' << 8 | (uint) number);
 
-    private static (int, int) Range(int fd, int axis)
+    private readonly record struct Axis(int Value, int Min, int Max);
+
+    private static Axis Range(int fd, int axis)
     {
         int* info = stackalloc int[6];   // input_absinfo: value, minimum, maximum, fuzz, flat, resolution
-        return ioctl(fd, Ioc(0x40 + axis, 24), info) >= 0 ? (info[1], info[2]) : (-32768, 32767);
+        return ioctl(fd, Ioc(0x40 + axis, 24), info) >= 0 ? new Axis(info[0], info[1], info[2]) : new Axis(0, -32768, 32767);
     }
 
     [StructLayout(LayoutKind.Sequential)]
