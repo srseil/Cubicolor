@@ -268,5 +268,8 @@ published; builds are separate, and only go live where they are set live.
     same day): the library showed "no controller support" until then.
 13. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
     and an Update Visibility Round. Done on 2026-12-05: 27170693 merged into the 2018 build as 27170770, then the
-    Rosetta fix, 27171146, merged as 27171193; the 32-bit depots keep their 2018 manifests. The account that sets it live has had both since 2026-11-23, so the wait after a
+    Rosetta fix, 27171146, merged as 27171193; the 32-bit depots keep their 2018 manifests. The announcement
+    (`docs/announcement.md`, a Major Update event with the cover for English, which the other languages fall back
+    to) was published the same day. Latin American Spanish carries the Spanish text: each supported language needs
+    a description, not only a title. The account that sets it live has had both since 2026-11-23, so the wait after a
     change to its security is over.
