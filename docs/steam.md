@@ -53,8 +53,12 @@ Checked 2026-11-22 against Valve's public docs, SDK 1.65's headers, the app's pu
   takes the system's glibc when that is newer.
 - **Without a ticked box for 64-bit macOS, Steam doesn't install the game on a current macOS.** The one for Intel is
   ticked since 2026-11-22, which holds for the old version too (it runs under Rosetta).
-- **Steam starts the universal app as x86-64** on Apple silicon, under Rosetta, though Steam itself runs natively;
-  presumably because only the Intel box is ticked. Rosetta isn't on every such Mac, so this must be right by the release.
+- **Steam starts the universal app as x86-64** on Apple silicon, under Rosetta, though Steam itself runs natively,
+  and still with the Apple silicon box ticked and published (2026-12-05): the native client spawns it as Intel code
+  itself, and uses the box only for the platforms the app is valid on. The depot (all CPUs) and the launch option
+  (any architecture) don't change it. So the game, started under Rosetta, executes itself again in place as Apple
+  silicon code before anything else (`Platform/Mac/Rosetta.cs`): same process, which Steam watches, and same
+  environment, which carries the overlay. From Steam it then runs as Arm64, overlay included (build 27171146).
 - **macOS signing.** Steam-installed files carry no quarantine attribute (checked on an unsigned game Steam
   installed on this Mac), so Gatekeeper doesn't look at them, and the ad hoc signature Apple silicon needs is
   enough to run. Valve's docs require notarizing for applications new since October 2019; Cubicolor is from 2016.
@@ -172,8 +176,8 @@ published; builds are separate, and only go live where they are set live.
    it, and nothing else; with that file and Steam's `remotecache.vdf` for the game moved away, as on a new machine,
    Steam downloaded it at the next start and the game showed the progress. Steam leaves a `steam_autocloud.vdf` of its
    own in the folder. A conflict prompt at start about the controller layout is Steam Input's own cloud (app 241100),
-   not the game's. Windows and Linux are untested. For the release: untick "developers only", and tick Steam Cloud
-   under the store page's supported features.
+   not the game's. Windows and Linux are untested. With the release (2026-12-05): "developers only" unticked and
+   published, and Steam Cloud ticked under the store page's supported features and published.
 
 ### For the release
 
@@ -247,7 +251,8 @@ published; builds are separate, and only go live where they are set live.
       columns). Live once the Steamworks settings are published.
     - **Steam Deck:** now that Linux runs, a compatibility review can be requested.
 11. Supported operating systems, in the application's general settings: the box for Apple silicon binaries on macOS, with
-    the release and not before, since the old version has none. Then the log must say "running as Arm64", and the old
+    the release and not before, since the old version has none. Ticked and published on 2026-12-05. Steam still
+    starts the game under Rosetta (see "What is known"); the game leaves it itself since build 27171146. The old
     version on its branch must still start.
 12. Steam Input (Application → Steam Input): the default configuration "Generic Gamepad" instead of "Keyboard and Mouse
     (WASD)", which turns a PlayStation pad into keys the game doesn't read; and Steam Input on for PlayStation, Nintendo
@@ -257,7 +262,11 @@ published; builds are separate, and only go live where they are set live.
     macOS): there the game reads PlayStation and Nintendo pads itself through GameController, and whether Steam
     Input on macOS hands it a pad it can read is unknown. Check it with a PlayStation pad on the Mac once the build is
     on `default`; if it fails, untick PlayStation and Nintendo Switch, so that only Windows players need Steam
-    Input for those pads in their own settings.
+    Input for those pads in their own settings. Checked on 2026-12-05 with a DualSense over Bluetooth on the Mac:
+    Steam Input had it on its PS5 template, and the game read it with its own symbols. The store page declares full
+    controller support for Xbox controllers and the DualSense (Steam's controller questionnaire, published the
+    same day): the library showed "no controller support" until then.
 13. Set the build live on `default`: only by hand, confirmed by the Steam app or a text message. Then the announcement
-    and an Update Visibility Round. The account that sets it live has had both since 2026-11-23, so the wait after a
+    and an Update Visibility Round. Done on 2026-12-05: 27170693 merged into the 2018 build as 27170770, then the
+    Rosetta fix, 27171146, merged as 27171193; the 32-bit depots keep their 2018 manifests. The account that sets it live has had both since 2026-11-23, so the wait after a
     change to its security is over.
