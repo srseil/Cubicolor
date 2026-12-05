@@ -11,7 +11,6 @@
     {
         "454193" "depot_454193_macos.vdf"
         "454192" "depot_454192_windows.vdf"
-        // Uncommented once its port is done. What a build without a depot means for its players: docs/steam.md.
-        // "454195" "depot_454195_linux.vdf"
+        "454195" "depot_454195_linux.vdf"
     }
 }
