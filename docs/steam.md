@@ -85,6 +85,19 @@ packaging/linux/package.sh
 packaging/steam/content.sh artifacts/macos/Cubicolor.app artifacts/windows/Cubicolor artifacts/linux/Cubicolor
 ```
 
+For the beta test, the Linux depot alone (as Windows' went up from Windows), from `packaging/steam` with the SDK's Linux
+`steamcmd` (`chmod +x` once for `sdk/tools/ContentBuilder/builder_linux/steamcmd.sh` and the `linux32/steamcmd` beside
+it):
+
+```bash
+packaging/linux/package.sh
+packaging/steam/content.sh artifacts/linux/Cubicolor
+cd packaging/steam && sdk/tools/ContentBuilder/builder_linux/steamcmd.sh +login <account> +run_app_build "$PWD/app_454190_linux.vdf" +quit
+```
+
+Steam from Ubuntu's snap runs its games with `~/snap/steam/common` as their home, so their saves and log are in
+`~/snap/steam/common/.local/share/Cubicolor` rather than `~/.local/share/Cubicolor`.
+
 The Linux executable needs the glibc it was built against, or newer (`package.sh` prints which; 2.34 from Ubuntu
 26.04). Steam runs a native game on the system's own libraries unless Steamworks sets it to a Steam Linux Runtime
 container, so the game's "Linux runtime" stays the default (`docs/port-plan.md` §9.17).
