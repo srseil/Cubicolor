@@ -4,8 +4,8 @@ using Cubicolor.Game;
 namespace Cubicolor.Audio;
 
 // The game's sound effects, made at startup instead of loaded. Each one imitates the recording the earlier
-// versions used, measured with tools/SoundLab: the same length, loudness, envelope and the frequencies its
-// energy sits at; then all of them are softened a little, their brightest edge taken off, to sit under the piano
+// versions used, as measured from it: the same length, loudness, envelope and the frequencies its energy sits
+// at; then all of them are softened a little, their brightest edge taken off, to sit under the piano
 // rather than cut through it. Deterministic: the same samples every run.
 public static class Synth
 {
@@ -53,7 +53,7 @@ public static class Synth
     }
 
     // A dry wooden click: the button click recording's resonances (frequency, starting amplitude, decay), as
-    // SoundLab's modes measured them, under a short broadband tick. Decays this short come out about three times
+    // measured from it, under a short broadband tick. Decays this short come out about three times
     // too short from the measurement's 43 ms window, so they are set to match the recording's 10 ms envelope.
     private static float[] Click()
     {
@@ -98,7 +98,7 @@ public static class Synth
 
     // A tile clicking into place: two sticks struck together, as in the earlier versions' recording. A bright
     // strike at 984 Hz that is gone in a few milliseconds, over a hollow 188 Hz body that rings a little longer;
-    // the modes are the recording's, measured with SoundLab, under the faint tail of the room it was made in.
+    // the modes are the recording's, measured from it, under the faint tail of the room it was made in.
     private static float[] Revive()
     {
         float[] s = Buffer(0.431);

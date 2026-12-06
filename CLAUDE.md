@@ -32,9 +32,8 @@ when something is decided. Its §2 (old saves) is the one hard requirement: neve
   `tools/subset-fonts.sh` run again to trim the CJK fonts to its characters.
   `assets/music/soundtrack.ogg` (26 MB) is in plain git: the exact file the Godot version shipped, so git
   stores no new copy of it. Re-encoding it adds another 26 MB to the history for good, so don't without
-  reason; `tools/SoundLab encode-music` can make one from the original WAV in Dropbox
-  (`Projekte/Cubicolor/data6/MyGame/wav/soundtrack.wav`) through `oggenc` (`brew install vorbis-tools`).
-- `tools/SoundLab`: measures sounds, renders the synthesized effects, encodes the music.
+  reason; one can be made from the original WAV in Dropbox (`Projekte/Cubicolor/data6/MyGame/wav/soundtrack.wav`)
+  with `oggenc -q 5 -o soundtrack.ogg soundtrack.wav` (`brew install vorbis-tools`).
 - `packaging/macos/package.sh`: the universal `Cubicolor.app` (NativeAOT, arm64 + x86-64).
 - `packaging/steam`: the depot scripts and the old save files they keep in place; `docs/steam.md` says how to
   release.
