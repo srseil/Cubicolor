@@ -1,5 +1,5 @@
 // The Linux depot alone, uploaded from Linux. Set live on a branch, Steam merges it into the build already there,
-// whose other depots stay as they were (docs/steam.md). app_454190.vdf is the whole app, uploaded from the Mac.
+// whose other depots stay as they were. app_454190.vdf is the whole app, uploaded from the Mac.
 "AppBuild"
 {
     "AppID" "454190"

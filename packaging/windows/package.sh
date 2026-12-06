@@ -1,12 +1,12 @@
 #!/bin/bash
 # Builds the Windows folder: cubicolor.win64.exe (NativeAOT, x64) with the assets beside it. The name is the Godot
-# version's, so the launch option in Steamworks fits both (docs/steam.md). NativeAOT links with MSVC, so
+# version's, so the launch option in Steamworks fits both. NativeAOT links with MSVC, so
 # this needs Visual Studio's Build Tools with the C++ workload (winget install Microsoft.VisualStudio.2022.BuildTools,
 # adding Microsoft.VisualStudio.Workload.VCTools). Runs in Git Bash.
 #
 #   packaging/windows/package.sh [output-dir]      (default: artifacts/windows)
 #
-# The Steam library comes from the Steamworks SDK in packaging/steam/sdk (docs/steam.md), or from where STEAM_SDK says;
+# The Steam library comes from the Steamworks SDK in packaging/steam/sdk (not in the repository), or from where STEAM_SDK says;
 # without one the game runs without Steam.
 set -euo pipefail
 

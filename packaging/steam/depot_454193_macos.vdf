@@ -1,6 +1,6 @@
 // Cubicolor.app, and the Java version's save files where that version kept them: the depots it shipped in held both,
 // so leaving them out could delete a player's progress. "userconfig" keeps an update from overriding them. They break
-// the bundle's seal, which doesn't keep it from running (docs/steam.md).
+// the bundle's seal, which doesn't keep it from running.
 "DepotBuild"
 {
     "DepotID" "454193"

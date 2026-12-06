@@ -4,7 +4,7 @@
 #
 #   [SIGN_IDENTITY=<identity>] packaging/macos/package.sh [output-dir]   (default: artifacts/macos)
 #
-# The Steam library comes from the Steamworks SDK in packaging/steam/sdk (docs/steam.md), or from where STEAM_SDK says;
+# The Steam library comes from the Steamworks SDK in packaging/steam/sdk (not in the repository), or from where STEAM_SDK says;
 # without one the game runs without Steam. Signed ad hoc unless SIGN_IDENTITY names a Developer ID, which
 # then gets the hardened runtime notarizing wants and the entitlements Valve names for the Steam overlay and
 # library. Ad hoc goes without the hardened runtime: under it, macOS refuses the library (no team to match).

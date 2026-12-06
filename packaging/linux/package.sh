@@ -1,15 +1,15 @@
 #!/bin/bash
 # Builds the Linux folder: Cubicolor (NativeAOT, x64) with the assets beside it. The name is the Java version's, so the
-# launch option in Steamworks fits both (docs/steam.md). NativeAOT links with clang and needs zlib's headers
+# launch option in Steamworks fits both. NativeAOT links with clang and needs zlib's headers
 # (sudo apt install clang zlib1g-dev); the shaders need glslc (sudo apt install glslc).
 #
 #   packaging/linux/package.sh [output-dir]      (default: artifacts/linux)
 #
-# The Steam library comes from the Steamworks SDK in packaging/steam/sdk (docs/steam.md), or from where STEAM_SDK says;
+# The Steam library comes from the Steamworks SDK in packaging/steam/sdk (not in the repository), or from where STEAM_SDK says;
 # without one the game runs without Steam.
 #
-# The executable needs the glibc of the machine it was built on, or newer; 2.34 is the floor decided on
-# (docs/port-plan.md §9.17), so a build that needs more fails here.
+# The executable needs the glibc of the machine it was built on, or newer; 2.34 is the floor
+# (Ubuntu 22.04, Debian 12, SteamOS 3 and newer), so a build that needs more fails here.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"

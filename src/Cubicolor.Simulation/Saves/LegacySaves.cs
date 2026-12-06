@@ -8,8 +8,17 @@ using Cubicolor.Simulation.Levels;
 
 namespace Cubicolor.Simulation.Saves;
 
-// Readers for what the earlier versions left on players' disks (docs/port-plan.md §2). Each takes the
-// file's contents and returns what it could make of them, or null when nothing in it is usable: these are
+// Readers for what the earlier versions left on players' disks. Reading them is the one hard requirement: whoever
+// played an earlier version keeps their progress, and the settings they chose.
+//   Godot (v1.2, Windows): progress.bin in Godot's user directory for the project, and project.godot in the install
+//     directory, written there by ProjectSettings.save() but never read back, so a player's last choices.
+//   Java (v1.1, macOS and Linux): savestates/savestate.xml and config/config.xml in the install directory. A player
+//     from 2016 on Windows may have these beside the Godot ones: the Godot version never migrated them.
+// SaveStore merges progress as the maximum per difficulty on every start, and imports settings once, from the newest
+// legacy file. Legacy files are never written or deleted, so a player can go back to an old build; the depots keep
+// the Java version's default files at their old paths, flagged "userconfig", or an update would delete them.
+//
+// Each reader takes the file's contents and returns what it could make of them, or null when nothing in it is usable: these are
 // other programs' files, so anything malformed is skipped, never thrown. They never write.
 public static class LegacySaves
 {
@@ -115,7 +124,7 @@ public static class LegacySaves
         return s;
     }
 
-    // The settings an old version was installed with, in files the new game's depots keep in place (port-plan §2.2):
+    // The settings an old version was installed with, in files the new game's depots keep in place:
     // nobody chose anything in them, the full sound volume included, so a new player starts with the game's own.
     private static bool IsUntouched(Settings s)
     {

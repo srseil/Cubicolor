@@ -44,7 +44,7 @@ public sealed record SaveLocations(string DataDirectory, IReadOnlyList<string> G
 // The player's progress and settings, loaded once at start and written back on every change.
 //
 // Progress is merged on every start: the game's own file and every legacy record found, the maximum per
-// difficulty (port-plan §2.2). Settings come from the game's own file; when there is none yet, from the
+// difficulty (LegacySaves says what each version left). Settings come from the game's own file; when there is none yet, from the
 // most recently written legacy one, once. Legacy files are only ever read.
 public sealed class SaveStore
 {

@@ -2,7 +2,7 @@ using System;
 
 namespace Cubicolor.Simulation.Saves;
 
-// The languages the game is translated into: the ones most of Steam's players read (docs/port-plan.md §9).
+// The languages the game is translated into: the ones most of Steam's players read.
 public enum Language
 {
     English,

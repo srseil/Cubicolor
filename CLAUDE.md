@@ -6,8 +6,10 @@ on Linux, all called directly through P/Invoke. Steamworks is the one native lib
 The earlier versions live on the `libgdx` (Java, v1.1, still what Mac and Linux players have) and `godot`
 (Godot 3, v1.2, Windows players) branches; they are references, not conventions to follow.
 
-`docs/port-plan.md` is the plan and the record of decisions; read it before changing direction and add to it
-when something is decided. Its §2 (old saves) is the one hard requirement: never break reading them.
+The one hard requirement: never break reading the earlier versions' saves (`LegacySaves` says what each left).
+The port plan with its record of decisions, and the Steam release notes (`steam.md`: uploads, branches, store), are
+kept outside the repository, in Dropbox (`Projekte/Cubicolor/notes/`). Read them before changing direction or
+releasing, and add to them there when something is decided.
 
 ## Layout
 
@@ -35,8 +37,8 @@ when something is decided. Its §2 (old saves) is the one hard requirement: neve
   reason; one can be made from the original WAV in Dropbox (`Projekte/Cubicolor/data6/MyGame/wav/soundtrack.wav`)
   with `oggenc -q 5 -o soundtrack.ogg soundtrack.wav` (`brew install vorbis-tools`).
 - `packaging/macos/package.sh`: the universal `Cubicolor.app` (NativeAOT, arm64 + x86-64).
-- `packaging/steam`: the depot scripts and the old save files they keep in place; `docs/steam.md` says how to
-  release.
+- `packaging/steam`: the depot scripts and the old save files they keep in place; `steam.md` in the notes says
+  how to release.
 - `packaging/windows/package.sh` (Git Bash): `cubicolor.win64.exe` (NativeAOT, x64) with `assets/` beside it. Needs
   Visual Studio's Build Tools with the C++ workload for the linker. `Cubicolor.ico` there comes from `--art`.
 - `packaging/linux/package.sh`: `Cubicolor` (NativeAOT, x64) with `assets/` beside it. Needs `clang` and `zlib1g-dev`;
@@ -50,7 +52,7 @@ dotnet test
 dotnet test --filter-class Cubicolor.Tests.PuzzleTests
 ```
 
-- The SDK comes from `dotnetup` on every machine (`docs/port-plan.md` §9.13). On Linux the build also needs `glslc`,
+- The SDK comes from `dotnetup` on every machine. On Linux the build also needs `glslc`,
   and packaging `clang` and `zlib1g-dev`: `sudo apt install clang zlib1g-dev glslc spirv-tools vulkan-tools
   vulkan-validationlayers`.
 

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Cubicolor.Tests;
 
-// The Steam library of the SDK in packaging/steam/sdk (not in the repository; docs/steam.md). Nothing is started:
+// The Steam library of the SDK in packaging/steam/sdk (not in the repository). Nothing is started:
 // that would show whoever runs the tests as playing the game.
 public sealed class SteamLibraryTests
 {

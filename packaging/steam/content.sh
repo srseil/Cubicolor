@@ -1,6 +1,7 @@
 #!/bin/bash
 # Lays out what the depot scripts upload, in artifacts/steam/content: each packaged platform's folder and the earlier
-# versions' save files. Uploads nothing; docs/steam.md has the steamcmd command.
+# versions' save files. Uploads nothing: in packaging/steam,
+#   sdk/tools/ContentBuilder/builder_osx/steamcmd.sh +login <account> +run_app_build "$PWD/app_454190.vdf" +quit
 #
 #   packaging/steam/content.sh <package>...
 #
