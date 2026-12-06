@@ -7,7 +7,7 @@ namespace Cubicolor.Platform.Mac;
 
 // The Objective-C runtime, called directly: classes and selectors by name, and objc_msgSend cast to the
 // exact signature of each call. A C# function pointer of the right type gets the calling convention right,
-// structs passed by value included; large struct returns on x86-64 go through objc_msgSend_stret. No bindings package, no native shim (docs/metal-renderer.md §3). Used
+// structs passed by value included; large struct returns on x86-64 go through objc_msgSend_stret. No bindings package, no native shim. Used
 // by the renderer (Core/Metal) and the platform layer (AppKit, Window, MacInput), which also defines a few
 // classes of its own through it (DefineClass).
 //

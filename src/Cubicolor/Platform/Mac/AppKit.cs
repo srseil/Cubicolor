@@ -6,7 +6,7 @@ using static Cubicolor.Platform.Mac.ObjC;
 
 namespace Cubicolor.Platform.Mac;
 
-// The game as a macOS application (docs/native-macos.md §4.3): NSApplication, its menu, and the event pump
+// The game as a macOS application: NSApplication, its menu, and the event pump
 // the frame loop runs once a frame. Windowed runs only; a headless run never touches AppKit, so it never
 // shows up in the Dock.
 //

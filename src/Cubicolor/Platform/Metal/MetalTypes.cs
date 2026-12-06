@@ -394,7 +394,7 @@ internal readonly struct MetalCommandBuffer
     private static readonly IntPtr SelGpuStart = Sel("GPUStartTime"), SelGpuEnd = Sel("GPUEndTime");
 
     // When the GPU started and finished this command buffer, in seconds; meaningful once it has completed,
-    // and only as a span when nothing else was queued with it (docs/metal-renderer.md §3).
+    // and only as a span when nothing else was queued with it.
     public double GpuStartTime => Send<double>(Handle, SelGpuStart);
     public double GpuEndTime => Send<double>(Handle, SelGpuEnd);
     public MetalBlitEncoder Blit() => new(Send<IntPtr>(Handle, SelBlit));

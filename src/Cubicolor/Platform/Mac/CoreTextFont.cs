@@ -6,8 +6,8 @@ using Cubicolor.Render;
 namespace Cubicolor.Platform.Mac;
 
 // A font file opened through macOS's Core Text, at one pixel size: the metrics, glyph bounds, advances and
-// kerning SdfFont lays text out by, and each glyph's coverage drawn by Core Graphics (docs/native-macos.md
-// §4.2). Core Text reads OpenType (CFF and TrueType outlines) itself, so there is no font parser here.
+// kerning SdfFont lays text out by, and each glyph's coverage drawn by Core Graphics.
+// Core Text reads OpenType (CFF and TrueType outlines) itself, so there is no font parser here.
 //
 // Sizes are in pixels with one pixel per point; y runs UP from the baseline, as Core Text has it.
 internal sealed unsafe partial class CoreTextFont : IFontFace
