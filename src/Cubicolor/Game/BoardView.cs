@@ -122,8 +122,9 @@ public sealed class BoardView
     public void Start(Puzzle puzzle)
     {
         double wave = Wave(everything: true);
-        double stacked = RaiseStack(Now + Fade);
-        double land = Math.Max(Now + wave + TileFall, stacked);
+        double risen = Now + wave + TileFall;
+        double stacked = RaiseStack(Now + Fade, risen);
+        double land = Math.Max(risen, stacked);
         DropCube(land);
         ReadyAt = land + CubeFall;
     }
@@ -138,8 +139,9 @@ public sealed class BoardView
         foreach (var (tile, _, _, plus) in _tiles)
             if (tile?.Kind == TileKind.Key && plus.Target < 1) plus.MoveTo(1, Now, Fade);
         double wave = Wave(everything: false);
-        double stacked = RaiseStack(Now);
-        double land = Math.Max(Math.Max(Now + CubeFall, Now + wave + TileFall), stacked);
+        double risen = Math.Max(Now + CubeFall, Now + wave + TileFall);
+        double stacked = RaiseStack(Now, risen);
+        double land = Math.Max(risen, stacked);
         DropCube(land);
         ReadyAt = land + CubeFall;
     }
@@ -222,14 +224,17 @@ public sealed class BoardView
 
     // The exit climbs from wherever it is to the top of the stack, a step and a quarter turn at a time. The
     // requirements still showing slide back to their places; each one that is gone fades in again once the
-    // exit has climbed past it. Returns when the exit is at the top.
-    private double RaiseStack(double start)
+    // exit has climbed past it. Returns when the exit is at the top. The climb ends no later than the board has
+    // risen, so a tall stack never keeps the player waiting on a risen board: its steps shorten to fit, down to a
+    // quarter of their usual length, and never lengthen.
+    private double RaiseStack(double start, double risen)
     {
         int count = _requirementLevel.Length;
         _exitAlpha.MoveTo(1, start, Fade);
         double t = Math.Max(start, _exitLevel.EndsAt);
         int exit = (int) MathF.Round(_exitLevel.At(t));
         int steps = Math.Max(0, count - exit);
+        double step = steps == 0 ? StackStep : Math.Clamp((risen - t) / steps, StackStep / 4, StackStep);
 
         // Everything above a gap climbs with the exit, a level per step, so nothing ever passes through anything
         // else: a requirement that has to rise d levels does so in the last d steps, when everything above it
@@ -242,7 +247,7 @@ public sealed class BoardView
                 int from = (int) MathF.Round(_requirementLevel[i].At(t));
                 rises.Add((i, from));
                 for (int k = steps - (i - from); k < steps; k++)
-                    _requirementLevel[i].MoveTo(from + k - (steps - (i - from)) + 1, t + k * StackStep, StackStep);
+                    _requirementLevel[i].MoveTo(from + k - (steps - (i - from)) + 1, t + k * step, step);
             }
             else
             {
@@ -254,8 +259,8 @@ public sealed class BoardView
         for (int k = 0; k < steps; k++)
         {
             int to = exit + k + 1;
-            _exitLevel.MoveTo(to, t + k * StackStep, StackStep, to == 0 ? Ease.InOut : Ease.Linear);
-            _exitTurn.MoveTo(_exitTurn.Target + 90, t + k * StackStep, StackStep);
+            _exitLevel.MoveTo(to, t + k * step, step, to == 0 ? Ease.InOut : Ease.Linear);
+            _exitTurn.MoveTo(_exitTurn.Target + 90, t + k * step, step);
         }
 
         // A requirement coming back fades in at its place once nothing (requirement or exit) will be there or
@@ -269,9 +274,9 @@ public sealed class BoardView
                 bool busy = exit + k == i || rises.Exists(r => LevelAfter(r.Index, r.From, k) == i);
                 if (busy) lastBusy = k;
             }
-            _requirementAlpha[i].MoveTo(1, Math.Max(start, t + (lastBusy + 1) * StackStep), Fade);
+            _requirementAlpha[i].MoveTo(1, Math.Max(start, t + (lastBusy + 1) * step), Fade);
         }
-        return t + steps * StackStep;
+        return t + steps * step;
     }
 
     // The cube, already lifted off and invisible by `at`, goes back to the start then and drops onto it.
